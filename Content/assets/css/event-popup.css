@@ -1,0 +1,307 @@
+/* Event Popup Styles */
+
+/* Overlay - Background mờ */
+.event-popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.event-popup-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* Modal Container - Căn giữa màn hình */
+.event-popup-modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 10001;
+    max-width: 90%;
+    width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    animation: popupSlideIn 0.4s ease-out;
+}
+
+.event-popup-modal.active {
+    display: block;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+@keyframes popupSlideIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* Close Button */
+.event-popup-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    color: #ffffff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.event-popup-close:hover {
+    background: rgba(0, 0, 0, 0.8);
+    transform: rotate(90deg);
+}
+
+/* Popup Content Container */
+.event-popup-content {
+    padding: 0;
+    position: relative;
+}
+
+/* Image Container */
+.event-popup-image-container {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+}
+
+.event-popup-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+/* Text Content */
+.event-popup-text {
+    padding: 30px;
+    text-align: center;
+    background: #ffffff;
+}
+
+.event-popup-title {
+    margin: 0 0 15px 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
+}
+
+.event-popup-description {
+    margin: 0 0 25px 0;
+    font-size: 16px;
+    color: #666;
+    line-height: 1.6;
+}
+
+/* Discount Badge */
+.event-popup-discount {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 8px;
+    color: #ffffff;
+}
+
+.discount-label {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.discount-percent {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.discount-off {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Action Buttons */
+.event-popup-actions {
+    padding: 0 30px 30px 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.event-popup-btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    min-width: 140px;
+    letter-spacing: 0.5px;
+}
+
+.event-popup-btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.event-popup-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.event-popup-btn-secondary {
+    background: #f5f5f5;
+    color: #666;
+    border: 2px solid #e0e0e0;
+}
+
+.event-popup-btn-secondary:hover {
+    background: #e8e8e8;
+    border-color: #d0d0d0;
+    color: #333;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .event-popup-modal {
+        width: 95%;
+        max-height: 95vh;
+    }
+
+    .event-popup-text {
+        padding: 25px 20px;
+    }
+
+    .event-popup-title {
+        font-size: 24px;
+    }
+
+    .event-popup-description {
+        font-size: 14px;
+    }
+
+    .discount-percent {
+        font-size: 40px;
+    }
+
+    .discount-off {
+        font-size: 20px;
+    }
+
+    .event-popup-actions {
+        padding: 0 20px 20px 20px;
+        flex-direction: column;
+    }
+
+    .event-popup-btn {
+        width: 100%;
+        min-width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .event-popup-modal {
+        width: 98%;
+        border-radius: 8px;
+    }
+
+    .event-popup-text {
+        padding: 20px 15px;
+    }
+
+    .event-popup-title {
+        font-size: 20px;
+    }
+
+    .event-popup-description {
+        font-size: 13px;
+    }
+
+    .event-popup-discount {
+        padding: 15px;
+        margin: 15px 0;
+    }
+
+    .discount-label {
+        font-size: 14px;
+    }
+
+    .discount-percent {
+        font-size: 36px;
+    }
+
+    .discount-off {
+        font-size: 18px;
+    }
+
+    .event-popup-actions {
+        padding: 0 15px 15px 15px;
+    }
+
+    .event-popup-close {
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+        top: 10px;
+        right: 10px;
+    }
+}
+
+/* Animation khi đóng */
+.event-popup-overlay.closing {
+    opacity: 0;
+}
+
+.event-popup-modal.closing {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+}
+

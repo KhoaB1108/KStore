@@ -1,0 +1,732 @@
+﻿@using KStore.Models
+@model List<KStore.Models.GioHang>
+@{
+    ViewBag.Title = "GioHang";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int i = 0;
+}
+<div class="container">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 20px;">
+            <i class="mdi mdi-alert-circle me-2"></i>
+            <strong>@TempData["Error"]</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="row">
+        <div class="col-xl-8">
+            @foreach (var item in Model)
+            {
+                i++;
+                <div class="card border shadow-none">
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-start border-bottom pb-3">
+                            <div class="me-4">
+                                <img src="~/Areas/Admin/Images/Product_Images/@item.sAnhSanPham" alt="" class="avatar-lg rounded" style="max-width: 60px">
+                            </div>
+                            <div class="flex-grow-1 align-self-center overflow-hidden">
+                                <div>
+                                    <h5 class="text-truncate font-size-18"><a href="#" class="text-dark">@item.sTenSanPham</a></h5>
+                                    <p class="text-muted mb-0">
+                                        <i class="bx bxs-star text-warning"></i>
+                                        <i class="bx bxs-star text-warning"></i>
+                                        <i class="bx bxs-star text-warning"></i>
+                                        <i class="bx bxs-star text-warning"></i>
+                                        <i class="bx bxs-star-half text-warning"></i>
+                                    </p>
+                                    <p class="mb-0 mt-1">Size : <span class="fw-medium">@item.nameSize</span></p>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0 ms-2">
+                                <ul class="list-inline mb-0 font-size-16">
+                                    <li class="list-inline-item">
+                                        <a href="#" class="text-muted px-1">
+                                            <i class="mdi mdi-trash-can-outline"></i>
+                                        </a>
+                                    </li>
+                                    <li class="list-inline-item">
+                                        <a href="#" class="text-muted px-1">
+                                            <i class="mdi mdi-heart-outline"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div>
+                            <!-- Row 1: Giá và Số lượng -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mt-3">
+                                        <p class="text-muted mb-2">Giá</p>
+                                        <h5 class="mb-0 mt-2"><span class="text-muted me-2"></span>@string.Format("{0:#,##0,0} VNĐ", @item.dDonGia)</h5>
+                                    </div>
+                                </div>
+                                @using (Html.BeginForm("CapNhatGioHang", "GioHang"))
+                                {
+                                    @Html.Hidden("iMaSanPham", item.iSanPham)
+                                    @Html.Hidden("iSize", item.iSize)
+
+                                    <div class="col-md-6">
+                                        <div class="mt-3">
+                                            <p class="text-muted mb-2">Số lượng</p>
+                                            @{
+                                                // Lấy số lượng tồn kho từ ViewBag (đã query sẵn trong controller)
+                                                string stockKey = item.iSanPham + "_" + item.iSize;
+                                                var stockQuantities = ViewBag.StockQuantities as Dictionary<string, int>;
+                                                int stockQty = 0;
+                                                
+                                                // Ưu tiên lấy từ ViewBag (đã query sẵn)
+                                                if (stockQuantities != null && stockQuantities.ContainsKey(stockKey))
+                                                {
+                                                    stockQty = stockQuantities[stockKey];
+                                                }
+                                                
+                                                // Fallback: Query trực tiếp từ database nếu ViewBag không có hoặc = 0
+                                                // Lấy từ bảng Product_Size trong admin như user yêu cầu
+                                                if (stockQty == 0)
+                                                {
+                                                    try
+                                                    {
+                                                        var dbContext = new KStore.Models.dbKStoreEntities();
+                                                        var productSizeRecord = dbContext.Product_Size
+                                                            .FirstOrDefault(ps => ps.idProduct == item.iSanPham && ps.idSize == item.iSize);
+                                                        if (productSizeRecord != null)
+                                                        {
+                                                            stockQty = productSizeRecord.quantity;
+                                                        }
+                                                    }
+                                                    catch
+                                                    {
+                                                        stockQty = 0;
+                                                    }
+                                                }
+                                            }
+                                            <div class="d-flex align-items-center gap-2">
+                                                @if (stockQty > 0)
+                                                {
+                                                    <input type="number" min="1" max="@stockQty" name="txtSoLuong" value="@item.iSoLuong" style="background-color:white; width: 80px; text-align: center;" data-original-value="@item.iSoLuong" data-price-per-item="@item.dDonGia" data-stock-quantity="@stockQty" onkeypress="return isNumberKey(event)" onchange="updateQuantity(this);" />
+                                                }
+                                                else
+                                                {
+                                                    // Nếu stockQty = 0, vẫn cho phép nhập nhưng không giới hạn max
+                                                    <input type="number" min="1" name="txtSoLuong" value="@item.iSoLuong" style="background-color:white; width: 80px; text-align: center;" data-original-value="@item.iSoLuong" data-price-per-item="@item.dDonGia" data-stock-quantity="0" onkeypress="return isNumberKey(event)" onchange="updateQuantity(this);" />
+                                                }
+                                                <small class="text-muted ms-2" style="white-space: nowrap;">Số lượng hàng còn lại: <strong id="stock-info-@item.iSanPham-@item.iSize">@(stockQty > 0 ? stockQty.ToString() : "0")</strong></small>
+                                            </div>
+                                            <div id="error-message-@item.iSanPham-@item.iSize" class="text-danger small mt-1" style="display: none;"></div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            
+                            <!-- Row 2: Xóa và Thành tiền -->
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <div class="mt-2">
+                                        <a href="@Url.Action("XoaSanPham", "GioHang", new { @iMaSanPham = item.iSanPham, @iSize = item.iSize })" 
+                                           class="btn btn-outline-danger btn-sm" 
+                                           style="padding: 8px 15px; border-width: 2px; font-weight: 600;"
+                                           onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');"
+                                           title="Xóa sản phẩm">
+                                            <i class="mdi mdi-delete-outline me-1"></i>Xóa
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mt-2">
+                                        <p class="text-muted mb-2">Thành tiền</p>
+                                        <h5>@string.Format("{0:#,##0,0} VNĐ", @item.ThanhTien)</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <!-- end card -->
+            }
+
+            <div class="row my-4">
+                <div class="col-sm-3">
+                    <a href="@Url.Action("Index","Home")" class="btn btn-link text-muted">
+                        <i class="mdi mdi-arrow-left me-1"></i> Tiếp tục mua hàng
+                    </a>
+                </div> <!-- end col -->
+            </div> <!-- end row-->
+        </div>
+
+        <div class="col-xl-4">
+            <div class="mt-5 mt-lg-0">
+                <div class="card border shadow-none">
+                    <div class="card-header bg-transparent border-bottom py-3 px-4">
+                        <h5 class="font-size-16 mb-0">Chi tiết hóa đơn </h5>
+                    </div>
+                    <div class="card-body p-4 pt-2">
+
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <tbody>
+                                    <tr>
+                                        <td>Tổng tiền :</td>
+                                        <td class="text-end">@string.Format("{0:#,##0,0} VNĐ", @ViewBag.TongTien)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tổng số lượng :</td>
+                                        <td class="text-end">@string.Format("{0:#,##0}", @ViewBag.TongSoLuong)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Phí ship :</td>
+                                        <td class="text-end">40.000 VNĐ</td>
+                                    </tr>
+                                    @{
+                                        double tongTienShipBeforeDiscount = Model != null && Model.Count > 0 ? Model.Sum(n => n.ThanhTienShip) : 0;
+                                        double discountAmount = ViewBag.DiscountAmount != null ? (double)ViewBag.DiscountAmount : 0;
+                                        double tongTienShipAfterDiscount = tongTienShipBeforeDiscount - discountAmount;
+                                    }
+                                    @if (ViewBag.AppliedVoucherCode != null && discountAmount > 0)
+                                    {
+                                        <tr>
+                                            <td>Giảm giá (@ViewBag.AppliedVoucherCode) :</td>
+                                            <td class="text-end text-danger fw-bold">
+                                                -@string.Format("{0:#,##0,0} VNĐ", discountAmount)
+                                            </td>
+                                        </tr>
+                                    }
+                                    <tr class="bg-light">
+                                        <th>Thành tiền :</th>
+                                        <td class="text-end">
+                                            <span class="fw-bold">
+                                                @string.Format("{0:#,##0,0} VNĐ", tongTienShipAfterDiscount)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Applied Voucher Display -->
+                        @if (ViewBag.AppliedVoucherCode != null)
+                        {
+                            <div class="alert alert-success d-flex align-items-center justify-content-between mt-3" role="alert">
+                                <div>
+                                    <i class="mdi mdi-tag-check me-2"></i>
+                                    <strong>Mã giảm giá đã áp dụng: @ViewBag.AppliedVoucherCode</strong>
+                                    <br>
+                                    <small>Đã giảm: @string.Format("{0:#,##0,0} VNĐ", discountAmount)</small>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-voucher-btn">
+                                    <i class="mdi mdi-close"></i> Gỡ mã
+                                </button>
+                            </div>
+                        }
+                        <div style="margin-top: 20px;">
+                            <a href="@Url.Action("XoaToanBoSanPham","GioHang")" class="btn btn-success w-100">
+                                <i class="mdi mdi-cart-outline me-1"></i> Xóa giỏ hàng
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- end row -->
+
+    <!-- Mã giảm giá section - Full Width -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border shadow-none">
+                <div class="card-header bg-transparent border-bottom py-3 px-4">
+                    <h5 class="font-size-16 mb-0">
+                        <i class="mdi mdi-tag-multiple me-2"></i>Mã giảm giá
+                    </h5>
+                </div>
+                <div class="card-body p-4 pt-2">
+                    <!-- Voucher Code Input Form -->
+                    <div class="mb-3">
+                        @using (Html.BeginForm("ApplyVoucherByCode", "GioHang", FormMethod.Post, new { @class = "d-flex gap-2", id = "voucherForm" }))
+                        {
+                            <div class="flex-grow-1">
+                                <input type="text" 
+                                       name="voucherCode" 
+                                       class="form-control" 
+                                       placeholder="Nhập mã giảm giá" 
+                                       value="@(ViewBag.AppliedVoucherCode ?? "")"
+                                       required />
+                            </div>
+                            if (ViewBag.AppliedVoucherCode != null)
+                            {
+                                <button type="button" class="btn btn-outline-danger remove-voucher-btn">
+                                    <i class="mdi mdi-close"></i> Gỡ
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="mdi mdi-tag-check me-1"></i>Áp dụng
+                                </button>
+                            }
+                        }
+                    </div>
+                    @if (TempData["VoucherMessage"] != null)
+                    {
+                        <div class="alert @(TempData["VoucherSuccess"] != null && (bool)TempData["VoucherSuccess"] ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
+                            <i class="mdi @(TempData["VoucherSuccess"] != null && (bool)TempData["VoucherSuccess"] ? "mdi-check-circle" : "mdi-alert-circle") me-2"></i>
+                            @TempData["VoucherMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    
+                    @if (ViewBag.AvailableVouchers != null && ((List<KStore.Controllers.GioHangController.VoucherDisplayInfo>)ViewBag.AvailableVouchers).Any())
+                    {
+                        <div class="row">
+                            @foreach (var voucherInfo in (List<KStore.Controllers.GioHangController.VoucherDisplayInfo>)ViewBag.AvailableVouchers)
+                            {
+                                var voucher = voucherInfo.Voucher;
+                                bool isApplicable = voucherInfo.IsApplicable;
+                                string reason = voucherInfo.Reason ?? "";
+                                
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="voucher-card h-100 @(!isApplicable ? "voucher-disabled" : "")" 
+                                         style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; background-color: @(!isApplicable ? "#f5f5f5" : "#fff"); opacity: @(!isApplicable ? "0.6" : "1");">
+                                        <div class="d-flex flex-column h-100">
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <h6 class="mb-0 me-2">
+                                                        <strong>@voucher.codeVoucher</strong>
+                                                    </h6>
+                                                    @if (voucher.discountType == "Percentage")
+                                                    {
+                                                        <span class="badge bg-info">Giảm @voucher.discountValue%</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning">Giảm @string.Format("{0:#,0} VNĐ", voucher.discountValue)</span>
+                                                    }
+                                                </div>
+                                                <div class="text-muted small mb-2">
+                                                    @if (voucher.minOrderAmount.HasValue)
+                                                    {
+                                                        <div>Áp dụng cho đơn hàng từ @string.Format("{0:#,0} VNĐ", voucher.minOrderAmount)</div>
+                                                    }
+                                                    @if (!voucher.applyToAllProducts)
+                                                    {
+                                                        <div>Chỉ áp dụng cho một số sản phẩm</div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div>Áp dụng cho tất cả sản phẩm</div>
+                                                    }
+                                                    <div>
+                                                        Hiệu lực: @string.Format("{0:dd/MM/yyyy}", voucher.startDate) - @string.Format("{0:dd/MM/yyyy}", voucher.endDate)
+                                                    </div>
+                                                </div>
+                                                @if (!isApplicable && !string.IsNullOrEmpty(reason))
+                                                {
+                                                    <div class="text-danger small">
+                                                        <i class="mdi mdi-alert-circle me-1"></i>@reason
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="mt-2">
+                                                @if (isApplicable)
+                                                {
+                                                    <button type="button" class="btn btn-primary btn-sm w-100 apply-voucher-btn" data-voucher-code="@voucher.codeVoucher">
+                                                        Áp dụng
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn btn-secondary btn-sm w-100" disabled title="@reason">
+                                                        Không thể áp dụng
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted text-center py-3">
+                            <i class="mdi mdi-information-outline me-2"></i>
+                            Hiện không có mã giảm giá nào khả dụng
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end voucher section -->
+
+    <!-- Phương thức thanh toán - Full width -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border shadow-none">
+                <div class="card-header bg-transparent border-bottom py-3 px-4">
+                    <h5 class="font-size-16 mb-0">Phương thức thanh toán</h5>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Order", "GioHang", FormMethod.Post, new { id = "orderForm" }))
+                    {
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="CheckPay" id="paymentCOD" value="COD" checked>
+                                    <label class="form-check-label" for="paymentCOD" style="font-size: 16px; cursor: pointer;">
+                                        <strong>COD</strong> - Thanh toán khi nhận hàng
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="CheckPay" id="paymentChuyenKhoan" value="Chuyển khoản">
+                                    <label class="form-check-label" for="paymentChuyenKhoan" style="font-size: 16px; cursor: pointer;">
+                                        <strong>Chuyển khoản</strong> - Chuyển khoản ngân hàng
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="chuyenKhoanSection" style="display: none; margin-top: 20px;">
+                            <div style="background-color: #e3f2fd; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #2196f3;">
+                                <p style="margin: 0; color: #1976d2; font-weight: bold; font-size: 14px;">
+                                    ⚠️ Vui lòng không nhấn F5 hoặc đóng trình duyệt trong quá trình Quét mã QR hoặc khi Giao dịch đang xử lý !
+                                </p>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-lg-5">
+                                    <div style="border: 2px solid #dc3545; padding: 20px; border-radius: 10px; background-color: #fff; text-align: center;">
+                                        <h6 style="color: #333; margin-bottom: 15px; font-weight: bold;">Ứng dụng mobile quét mã VNPAYQR</h6>
+                                        <img src="@Url.Content("~/Content/assets/img/banks/qr-code-bui-nguyen-anh-khoa.png")" 
+                                             alt="QR Code" 
+                                             style="display: inline-block; padding: 15px; background-color: white; border-radius: 5px; margin-bottom: 15px; width: 250px; height: 250px; object-fit: contain;" 
+                                             onerror="var img = this; console.error('QR Code image failed to load. Path:', img.src); console.error('Please ensure the file exists at: Content/assets/img/banks/qr-code-bui-nguyen-anh-khoa.png'); img.style.border='2px solid red'; img.style.backgroundColor='#f0f0f0'; img.alt='QR Code image not found. Please upload qr-code-bui-nguyen-anh-khoa.png to Content/assets/img/banks/';" />
+                                        <p style="color: #2196f3; font-size: 14px; margin-bottom: 10px;">Scan to Pay</p>
+                                        <p style="color: #666; font-size: 13px; margin-bottom: 5px;">
+                                            Thanh toán mã đơn hàng #@DateTime.Now.ToString("yyyyMMddHHmmss")
+                                        </p>
+                                        <p style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
+                                            @string.Format("{0:#,##0,0} VND", @ViewBag.TongTienShip)
+                                        </p>
+                                        <a href="#" style="color: #007bff; font-size: 13px; text-decoration: underline;">Hướng dẫn thanh toán?</a>
+                                    </div>
+                                    <div style="margin-top: 15px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                                        <p style="margin: 0; font-size: 13px; color: #333;">
+                                            <strong>Thông tin tài khoản:</strong><br>
+                                            <strong>Tên:</strong> BUI NGUYEN ANH KHOA<br>
+                                            <strong>Số tài khoản:</strong> 5501215013221<br>
+                                            <strong>Ngân hàng:</strong> Agribank - Chi nhánh thành phố Thủ Dầu Một - Bình Dương
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-7">
+                                    <div style="padding: 20px; background-color: #fff; border-radius: 10px; border: 1px solid #ddd;">
+                                        <h6 style="color: #333; margin-bottom: 15px; font-weight: bold;">Sử dụng Mobile Banking hỗ trợ VNPAYQR</h6>
+                                        <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Vui lòng chọn ngân hàng của bạn:</p>
+                                        <div id="bankList" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-height: 500px; overflow-y: auto;">
+                                            <!-- Danh sách ngân hàng sẽ được thêm bằng JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5">Đặt hàng</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<style>
+    .avatar-lg {
+        height: 5rem;
+        width: 5rem;
+    }
+
+    .font-size-18 {
+        font-size: 18px !important;
+    }
+
+    .text-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    a {
+        text-decoration: none !important;
+    }
+
+    .w-xl {
+        min-width: 160px;
+    }
+
+    .card {
+        margin-bottom: 24px;
+        -webkit-box-shadow: 0 2px 3px #e4e8f0;
+        box-shadow: 0 2px 3px #e4e8f0;
+    }
+
+    .card {
+        position: relative;
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: vertical;
+        -webkit-box-direction: normal;
+        -ms-flex-direction: column;
+        flex-direction: column;
+        min-width: 0;
+        word-wrap: break-word;
+        background-color: #fff;
+        background-clip: border-box;
+        border: 1px solid #eff0f2;
+        border-radius: 1rem;
+    }
+</style>
+
+<script>
+    function isNumberKey(evt) {
+        var charCode = (evt.which) ? evt.which : event.keyCode;
+        if (charCode > 31 && (charCode < 48 || charCode > 57)) {
+            return false;
+        }
+        return true;
+    }
+
+    function updateQuantity(input) {
+        var newValue = parseInt(input.value);
+        var stockQuantity = parseInt(input.getAttribute('data-stock-quantity')) || 0;
+        var productId = input.closest('form').querySelector('input[name="iMaSanPham"]').value;
+        var sizeId = input.closest('form').querySelector('input[name="iSize"]').value;
+        var errorDivId = 'error-message-' + productId + '-' + sizeId;
+        var errorDiv = document.getElementById(errorDivId);
+
+        if (isNaN(newValue) || newValue < 1) {
+            // Nếu giá trị mới không phải là số hoặc nhỏ hơn 1, đặt giá trị mặc định là 1
+            input.value = 1;
+            newValue = 1;
+        }
+
+        // Kiểm tra số lượng tồn kho - CHẶN NẾU VƯỢT QUÁ
+        // Chỉ validate nếu stockQuantity > 0 (có tồn kho trong database)
+        if (stockQuantity > 0 && newValue > stockQuantity) {
+            // Hiển thị thông báo lỗi theo yêu cầu
+            if (errorDiv) {
+                errorDiv.textContent = "Không đủ số lượng sản phẩm tồn kho !";
+                errorDiv.style.display = "block";
+            } else {
+                alert("Không đủ số lượng sản phẩm tồn kho !");
+            }
+            // Reset về giá trị tối đa (số lượng tồn kho)
+            input.value = stockQuantity;
+            // KHÔNG submit form nếu vượt quá tồn kho
+            return false;
+        } else {
+            // Ẩn thông báo lỗi nếu có
+            if (errorDiv) {
+                errorDiv.style.display = "none";
+            }
+            // Thực hiện cập nhật số lượng bằng giá trị mới
+            input.value = newValue;
+            
+            // Giữ nguyên hiển thị số lượng tồn kho (không trừ đi số lượng trong giỏ hàng)
+            // Số lượng tồn kho chỉ giảm khi đặt hàng, không phải khi thêm vào giỏ hàng
+
+            // (Tùy chọn) Cập nhật tổng tiền tương ứng
+            var pricePerItem = parseFloat(input.getAttribute('data-price-per-item'));
+            var cardBody = input.closest('.card-body');
+            if (cardBody) {
+                var totalPriceElements = cardBody.querySelectorAll('h5');
+                if (totalPriceElements.length > 1) {
+                    var totalPrice = newValue * pricePerItem;
+                    totalPriceElements[totalPriceElements.length - 1].innerHTML = formatCurrency(totalPrice) + " VNĐ";
+                }
+            }
+            
+            // Submit form để cập nhật
+            var form = input.closest('form');
+            if (form) {
+                form.submit();
+            }
+        }
+    }
+
+    // Hàm định dạng số tiền thành chuỗi theo định dạng VNĐ
+    function formatCurrency(value) {
+        // Format theo định dạng: #,##0,0 VNĐ (giống C#)
+        var formatted = value.toLocaleString('vi-VN');
+        return formatted + ' VNĐ';
+    }
+
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Apply voucher
+        $(document).on('click', '.apply-voucher-btn', function () {
+            var voucherCode = $(this).data('voucher-code');
+            var btn = $(this);
+            
+            $.ajax({
+                url: '@Url.Action("ApplyVoucher", "GioHang")',
+                type: 'POST',
+                data: { voucherCode: voucherCode },
+                success: function (response) {
+                    if (response.success) {
+                        // Reload page to show updated totals
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('Có lỗi xảy ra khi áp dụng mã giảm giá.');
+                }
+            });
+        });
+
+        // Remove voucher
+        $(document).on('click', '.remove-voucher-btn', function () {
+            if (confirm('Bạn có chắc chắn muốn gỡ mã giảm giá này?')) {
+                $.ajax({
+                    url: '@Url.Action("RemoveVoucher", "GioHang")',
+                    type: 'POST',
+                    success: function (response) {
+                        if (response.success) {
+                            // Reload page to show updated totals
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function () {
+                        alert('Có lỗi xảy ra khi gỡ mã giảm giá.');
+                    }
+                });
+            }
+        });
+        // Danh sách ngân hàng với logo
+        var banks = [
+            { name: 'Vietcombank', value: 'Vietcombank', logo: 'vietcombank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'VCB Mobile Banking' },
+            { name: 'AGRIBANK', value: 'AGRIBANK', logo: 'agribank.png', hasImage: true, fallbackEmoji: '🏛️', desc: 'E-Mobile Banking' },
+            { name: 'BIDV', value: 'BIDV', logo: 'bidv.png', hasImage: true, fallbackEmoji: '🏢', desc: 'BIDV Smart Banking' },
+            { name: 'VietinBank', value: 'VietinBank', logo: 'vietinbank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'iPay' },
+            { name: 'MSB', value: 'MSB', logo: 'msb.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'VPBank', value: 'VPBank', logo: 'vpbank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'VPBank Mobile Banking' },
+            { name: 'SCB', value: 'SCB', logo: 'scb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'NGÂN HÀNG SÀI GÒN' },
+            { name: 'ABBANK', value: 'ABBANK', logo: 'abbank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'IVB', value: 'IVB', logo: 'ivb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'INDOSINA BANK' },
+            { name: 'NCB', value: 'NCB', logo: 'ncb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'NCB Smart' },
+            { name: 'SHB', value: 'SHB', logo: 'shb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'MOBILE BANKING' },
+            { name: 'VIB', value: 'VIB', logo: 'vib.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'TPBank', value: 'TPBank', logo: 'tpbank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'QuickPay' },
+            { name: 'Viet Capital Bank', value: 'Viet Capital Bank', logo: 'viet-capital-bank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'DIGI Bank' },
+            { name: 'VCBPAY', value: 'VCBPAY', logo: 'vcbpay.png', hasImage: true, fallbackEmoji: '💳', desc: '' },
+            { name: 'EXIMBANK', value: 'EXIMBANK', logo: 'eximbank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'NAM A BANK', value: 'NAM A BANK', logo: 'nam-a-bank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'BAC A BANK', value: 'BAC A BANK', logo: 'bac-a-bank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'MB', value: 'MB', logo: 'mb.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'OCB', value: 'OCB', logo: 'ocb.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'HDBank', value: 'HDBank', logo: 'hdbank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'WOORI BANK VIETNAM', value: 'WOORI BANK VIETNAM', logo: 'woori-bank-vietnam.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+            { name: 'PVcomBank', value: 'PVcomBank', logo: 'pvcombank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' }
+        ];
+
+        // Tạo danh sách ngân hàng
+        var bankListHtml = '';
+        banks.forEach(function(bank, index) {
+            bankListHtml += '<div class="bank-card" data-bank="' + bank.value + '" style="text-align: center; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.3s; background-color: #fff;">';
+            if (bank.hasImage) {
+                var fallbackEmoji = bank.fallbackEmoji || '🏦';
+                bankListHtml += '<img src="/Content/assets/img/banks/' + bank.logo + '" alt="' + bank.name + '" style="max-width: 60px; max-height: 40px; margin-bottom: 8px; object-fit: contain;" onerror="var img = this; img.style.display=\'none\'; var fallback = img.nextElementSibling; if (fallback) { fallback.style.display=\'block\'; fallback.innerHTML=\'' + fallbackEmoji + '\'; }" />';
+                bankListHtml += '<div style="font-size: 32px; margin-bottom: 8px; display: none;">' + fallbackEmoji + '</div>';
+            } else {
+                bankListHtml += '<div style="font-size: 32px; margin-bottom: 8px;">' + bank.logo + '</div>';
+            }
+            bankListHtml += '<div style="font-size: 13px; font-weight: bold; color: #333; margin-bottom: 4px;">' + bank.name + '</div>';
+            if (bank.desc) {
+                bankListHtml += '<div style="font-size: 11px; color: #999;">' + bank.desc + '</div>';
+            }
+            bankListHtml += '<input type="radio" name="CheckPay" value="' + bank.value + '" style="display: none;" class="bank-radio">';
+            bankListHtml += '</div>';
+        });
+        $('#bankList').html(bankListHtml);
+
+        // Xử lý click vào ngân hàng
+        $(document).on('click', '.bank-card', function() {
+            var bankValue = $(this).data('bank');
+            // Bỏ chọn tất cả
+            $('.bank-card').css({
+                'border-color': '#e0e0e0',
+                'background-color': '#fff',
+                'transform': 'scale(1)'
+            });
+            // Chọn ngân hàng này
+            $(this).css({
+                'border-color': '#007bff',
+                'background-color': '#e3f2fd',
+                'transform': 'scale(1.02)'
+            });
+            // Bỏ chọn radio button "Chuyển khoản"
+            $('#paymentChuyenKhoan').prop('checked', false);
+            // Set radio button của ngân hàng
+            $(this).find('.bank-radio').prop('checked', true);
+            // Trigger change event
+            $('input[name="CheckPay"]:checked').trigger('change');
+        });
+
+        // Xử lý khi thay đổi phương thức thanh toán
+        $('input[name="CheckPay"]').change(function () {
+            var selectedPayment = $(this).val();
+            var chuyenKhoanSection = $('#chuyenKhoanSection');
+            
+            if (selectedPayment === 'Chuyển khoản') {
+                chuyenKhoanSection.show();
+                // Bỏ chọn tất cả ngân hàng
+                $('.bank-card').css({
+                    'border-color': '#e0e0e0',
+                    'background-color': '#fff',
+                    'transform': 'scale(1)'
+                });
+                $('.bank-radio').prop('checked', false);
+            } else if (banks.some(b => b.value === selectedPayment)) {
+                // User đã chọn ngân hàng cụ thể
+                chuyenKhoanSection.show();
+                // Highlight ngân hàng đã chọn
+                $('.bank-card').css({
+                    'border-color': '#e0e0e0',
+                    'background-color': '#fff',
+                    'transform': 'scale(1)'
+                });
+                $('.bank-card[data-bank="' + selectedPayment + '"]').css({
+                    'border-color': '#007bff',
+                    'background-color': '#e3f2fd',
+                    'transform': 'scale(1.02)'
+                });
+            } else {
+                // COD được chọn
+                chuyenKhoanSection.hide();
+                // Bỏ chọn tất cả ngân hàng
+                $('.bank-card').css({
+                    'border-color': '#e0e0e0',
+                    'background-color': '#fff',
+                    'transform': 'scale(1)'
+                });
+                $('.bank-radio').prop('checked', false);
+            }
+        });
+    });
+</script>

@@ -1,0 +1,85 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@* Categories Section Begin *@
+<section class="categories">
+    <div class="container">
+        <div class="row">
+            <div class="categories__slider owl-carousel">
+                @Html.Partial("SanPhamMoi", ViewBag.SanPhamMoi as IEnumerable<KStore.Models.Product>)
+            </div>
+        </div>
+    </div>
+</section>
+@* Categories Section End *@
+@* Featured Section Begin *@
+<section class="featured spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="section-title">
+                    <h2>Sản phẩm cập nhật thường xuyên</h2>
+                </div>
+            </div>
+        </div>
+        @{ Html.RenderAction("FullSanPham", "Home"); }
+    </div>
+</section>
+@* Featured Section End *@
+@* Recently Viewed Section Begin *@
+<section class="featured spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="section-title">
+                    <h2>Sản phẩm đã xem gần đây</h2>
+                </div>
+            </div>
+        </div>
+        @{ Html.RenderAction("RecentlyViewedPartial", "Home"); }
+        @if (Session["RecentlyViewed"] != null && ((List<int>)Session["RecentlyViewed"]).Any())
+        {
+            <div class="text-center" style="margin-top: 30px;">
+                <a href="@Url.Action("RecentlyViewed","Home")" class="btn btn-primary">Xem tất cả sản phẩm đã xem</a>
+            </div>
+        }
+    </div>
+</section>
+@* Recently Viewed Section End *@
+@* Banner Begin *@
+<div class="banner">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6">
+                <div class="banner__pic">
+                    <img src="img/banner/banner-1.jpg" alt="">
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-6">
+                <div class="banner__pic">
+                    <img src="img/banner/banner-2.jpg" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@* Banner End *@
+
+<script>
+    @{
+        // Chỉ hiển thị thông báo khi có Session (đã đăng nhập) để tránh hiển thị khi logout
+        var hasSession = Session["Customer"] != null || Session["Admin"] != null;
+    }
+    @if (TempData["SweetAlertMessage"] != null && hasSession)
+    {
+        <text>
+        Swal.fire({
+            title: '@TempData["SweetAlertMessage"]',
+            icon: '@TempData["SweetAlertType"]',
+            showConfirmButton: false,
+            timer: 2000
+        });
+        </text>
+    }
+</script>

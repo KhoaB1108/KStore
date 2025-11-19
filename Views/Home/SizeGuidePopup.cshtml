@@ -1,0 +1,309 @@
+@{
+    var categoryName = ViewBag.CategoryName as string ?? "";
+    var productName = ViewBag.ProductName as string ?? "";
+}
+
+<!-- Size Guide Overlay -->
+<div class="size-guide-overlay" id="sizeGuideOverlay"></div>
+
+<!-- Size Guide Modal -->
+<div class="size-guide-modal" id="sizeGuideModal">
+    <div class="size-guide-header">
+        <h3>Hướng dẫn chọn size</h3>
+        <button type="button" class="size-guide-close" id="sizeGuideClose">&times;</button>
+    </div>
+    <div class="size-guide-body">
+        <!-- Tabs Navigation -->
+        <div class="size-guide-tabs">
+            <button class="size-guide-tab active" data-tab="size-table">Bảng size</button>
+            <button class="size-guide-tab" data-tab="measurement">Hướng dẫn đo</button>
+            <button class="size-guide-tab" data-tab="recommendation">Gợi ý size</button>
+        </div>
+
+        <!-- Tab: Size Table -->
+        <div class="size-guide-tab-content active" id="tab-size-table">
+            <div id="sizeTableContent">
+                <!-- Size table will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Tab: Measurement Guide -->
+        <div class="size-guide-tab-content" id="tab-measurement">
+            <div id="measurementContent">
+                <!-- Measurement guide will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Tab: Size Recommendation -->
+        <div class="size-guide-tab-content" id="tab-recommendation">
+            <div class="size-recommendation-form">
+                <h4>Tìm size phù hợp với bạn</h4>
+                <div class="form-group">
+                    <label for="userHeight">Chiều cao (cm):</label>
+                    <input type="number" id="userHeight" placeholder="Ví dụ: 165" min="120" max="200">
+                </div>
+                <div class="form-group">
+                    <label for="userWeight">Cân nặng (kg):</label>
+                    <input type="number" id="userWeight" placeholder="Ví dụ: 55" min="30" max="150">
+                </div>
+                <button type="button" class="recommend-btn" id="getRecommendationBtn">Xem size đề xuất</button>
+                <div class="recommendation-result" id="recommendationResult">
+                    <h5>Size đề xuất:</h5>
+                    <p id="recommendedSize"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="size-guide-footer">
+        <button type="button" class="size-guide-understand-btn" id="sizeGuideUnderstandBtn">Đã hiểu</button>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // Size Guide Data (stored in JavaScript object)
+    var sizeGuideData = {
+        categories: {
+            "Áo": {
+                name: "Áo",
+                sizeTable: {
+                    headers: ["Size", "Chiều cao (cm)", "Cân nặng (kg)", "Vòng ngực (cm)", "Vòng eo (cm)"],
+                    rows: [
+                        { size: "S", height: "155-160", weight: "45-50", chest: "82-86", waist: "64-68" },
+                        { size: "M", height: "160-165", weight: "50-55", chest: "86-90", waist: "68-72" },
+                        { size: "L", height: "165-170", weight: "55-60", chest: "90-94", waist: "72-76" },
+                        { size: "XL", height: "170-175", weight: "60-65", chest: "94-98", waist: "76-80" },
+                        { size: "XXL", height: "175-180", weight: "65-70", chest: "98-102", waist: "80-84" },
+                        { size: "3XL", height: "180-185", weight: "70-75", chest: "102-106", waist: "84-88" }
+                    ]
+                },
+                measurements: [
+                    {
+                        title: "Vòng ngực",
+                        description: "Đo vòng quanh phần rộng nhất của ngực, đi ngang qua 2 núm vú. Đảm bảo thước dây song song với mặt đất."
+                    },
+                    {
+                        title: "Vòng eo",
+                        description: "Đo vòng quanh phần nhỏ nhất của eo, thường là ngay trên rốn. Thở ra nhẹ khi đo."
+                    },
+                    {
+                        title: "Vòng vai",
+                        description: "Đo từ đầu vai trái đến đầu vai phải, đoạn thẳng ngang qua sau lưng."
+                    }
+                ],
+                recommendationRules: [
+                    { minHeight: 155, maxHeight: 160, minWeight: 45, maxWeight: 50, size: "S" },
+                    { minHeight: 160, maxHeight: 165, minWeight: 50, maxWeight: 55, size: "M" },
+                    { minHeight: 165, maxHeight: 170, minWeight: 55, maxWeight: 60, size: "L" },
+                    { minHeight: 170, maxHeight: 175, minWeight: 60, maxWeight: 65, size: "XL" },
+                    { minHeight: 175, maxHeight: 180, minWeight: 65, maxWeight: 70, size: "XXL" },
+                    { minHeight: 180, maxHeight: 185, minWeight: 70, maxWeight: 75, size: "3XL" }
+                ]
+            },
+            "Quần": {
+                name: "Quần",
+                sizeTable: {
+                    headers: ["Size", "Chiều cao (cm)", "Cân nặng (kg)", "Vòng eo (cm)", "Vòng mông (cm)", "Dài (cm)"],
+                    rows: [
+                        { size: "S", height: "155-160", weight: "45-50", waist: "64-68", hip: "88-92", length: "98-101" },
+                        { size: "M", height: "160-165", weight: "50-55", waist: "68-72", hip: "92-96", length: "101-104" },
+                        { size: "L", height: "165-170", weight: "55-60", waist: "72-76", hip: "96-100", length: "104-107" },
+                        { size: "XL", height: "170-175", weight: "60-65", waist: "76-80", hip: "100-104", length: "107-110" },
+                        { size: "XXL", height: "175-180", weight: "65-70", waist: "80-84", hip: "104-108", length: "110-113" },
+                        { size: "3XL", height: "180-185", weight: "70-75", waist: "84-88", hip: "108-112", length: "113-116" }
+                    ]
+                },
+                measurements: [
+                    {
+                        title: "Vòng eo",
+                        description: "Đo vòng quanh phần nhỏ nhất của eo, nơi bạn thường đeo thắt lưng. Giữ thước dây vừa phải, không quá chặt."
+                    },
+                    {
+                        title: "Vòng mông",
+                        description: "Đo vòng quanh phần rộng nhất của mông, đảm bảo thước dây song song với mặt đất."
+                    },
+                    {
+                        title: "Chiều dài quần",
+                        description: "Đo từ phần trên của eo xuống đến điểm bạn muốn quần dài tới (thường là mắt cá chân hoặc gót chân)."
+                    }
+                ],
+                recommendationRules: [
+                    { minHeight: 155, maxHeight: 160, minWeight: 45, maxWeight: 50, size: "S" },
+                    { minHeight: 160, maxHeight: 165, minWeight: 50, maxWeight: 55, size: "M" },
+                    { minHeight: 165, maxHeight: 170, minWeight: 55, maxWeight: 60, size: "L" },
+                    { minHeight: 170, maxHeight: 175, minWeight: 60, maxWeight: 65, size: "XL" },
+                    { minHeight: 175, maxHeight: 180, minWeight: 65, maxWeight: 70, size: "XXL" },
+                    { minHeight: 180, maxHeight: 185, minWeight: 70, maxWeight: 75, size: "3XL" }
+                ]
+            },
+            "Váy": {
+                name: "Váy",
+                sizeTable: {
+                    headers: ["Size", "Chiều cao (cm)", "Cân nặng (kg)", "Vòng ngực (cm)", "Vòng eo (cm)", "Vòng mông (cm)"],
+                    rows: [
+                        { size: "S", height: "155-160", weight: "45-50", chest: "82-86", waist: "64-68", hip: "88-92" },
+                        { size: "M", height: "160-165", weight: "50-55", chest: "86-90", waist: "68-72", hip: "92-96" },
+                        { size: "L", height: "165-170", weight: "55-60", chest: "90-94", waist: "72-76", hip: "96-100" },
+                        { size: "XL", height: "170-175", weight: "60-65", chest: "94-98", waist: "76-80", hip: "100-104" },
+                        { size: "XXL", height: "175-180", weight: "65-70", chest: "98-102", waist: "80-84", hip: "104-108" },
+                        { size: "3XL", height: "180-185", weight: "70-75", chest: "102-106", waist: "84-88", hip: "108-112" }
+                    ]
+                },
+                measurements: [
+                    {
+                        title: "Vòng ngực",
+                        description: "Đo vòng quanh phần rộng nhất của ngực, đi ngang qua 2 núm vú. Đảm bảo thước dây song song với mặt đất."
+                    },
+                    {
+                        title: "Vòng eo",
+                        description: "Đo vòng quanh phần nhỏ nhất của eo, thường là ngay trên rốn. Thở ra nhẹ khi đo."
+                    },
+                    {
+                        title: "Vòng mông",
+                        description: "Đo vòng quanh phần rộng nhất của mông, đảm bảo thước dây song song với mặt đất."
+                    }
+                ],
+                recommendationRules: [
+                    { minHeight: 155, maxHeight: 160, minWeight: 45, maxWeight: 50, size: "S" },
+                    { minHeight: 160, maxHeight: 165, minWeight: 50, maxWeight: 55, size: "M" },
+                    { minHeight: 165, maxHeight: 170, minWeight: 55, maxWeight: 60, size: "L" },
+                    { minHeight: 170, maxHeight: 175, minWeight: 60, maxWeight: 65, size: "XL" },
+                    { minHeight: 175, maxHeight: 180, minWeight: 65, maxWeight: 70, size: "XXL" },
+                    { minHeight: 180, maxHeight: 185, minWeight: 70, maxWeight: 75, size: "3XL" }
+                ]
+            }
+        },
+        // Default category for products that don't match above
+        default: {
+            name: "Chung",
+            sizeTable: {
+                headers: ["Size", "Chiều cao (cm)", "Cân nặng (kg)"],
+                rows: [
+                    { size: "S", height: "155-160", weight: "45-50" },
+                    { size: "M", height: "160-165", weight: "50-55" },
+                    { size: "L", height: "165-170", weight: "55-60" },
+                    { size: "XL", height: "170-175", weight: "60-65" },
+                    { size: "XXL", height: "175-180", weight: "65-70" },
+                    { size: "3XL", height: "180-185", weight: "70-75" }
+                ]
+            },
+            measurements: [
+                {
+                    title: "Chiều cao",
+                    description: "Đo chiều cao khi đứng thẳng, không đi giày, từ đỉnh đầu xuống đến mặt đất."
+                },
+                {
+                    title: "Cân nặng",
+                    description: "Cân trọng lượng cơ thể vào buổi sáng, sau khi đi vệ sinh, trước khi ăn sáng để có kết quả chính xác nhất."
+                }
+            ],
+            recommendationRules: [
+                { minHeight: 155, maxHeight: 160, minWeight: 45, maxWeight: 50, size: "S" },
+                { minHeight: 160, maxHeight: 165, minWeight: 50, maxWeight: 55, size: "M" },
+                { minHeight: 165, maxHeight: 170, minWeight: 55, maxWeight: 60, size: "L" },
+                { minHeight: 170, maxHeight: 175, minWeight: 60, maxWeight: 65, size: "XL" },
+                { minHeight: 175, maxHeight: 180, minWeight: 65, maxWeight: 70, size: "XXL" },
+                { minHeight: 180, maxHeight: 185, minWeight: 70, maxWeight: 75, size: "3XL" }
+            ]
+        }
+    };
+
+    // Function to determine category from category name
+    function getCategoryFromName(categoryName) {
+        if (!categoryName) return sizeGuideData.default;
+        
+        var lowerName = categoryName.toLowerCase();
+        if (lowerName.indexOf("áo") !== -1 || lowerName.indexOf("ao") !== -1 || lowerName.indexOf("shirt") !== -1 || lowerName.indexOf("top") !== -1) {
+            return sizeGuideData.categories["Áo"];
+        } else if (lowerName.indexOf("quần") !== -1 || lowerName.indexOf("quan") !== -1 || lowerName.indexOf("pant") !== -1 || lowerName.indexOf("trouser") !== -1) {
+            return sizeGuideData.categories["Quần"];
+        } else if (lowerName.indexOf("váy") !== -1 || lowerName.indexOf("vay") !== -1 || lowerName.indexOf("dress") !== -1 || lowerName.indexOf("skirt") !== -1) {
+            return sizeGuideData.categories["Váy"];
+        }
+        return sizeGuideData.default;
+    }
+
+    // Function to render size table
+    function renderSizeTable(category) {
+        var table = category.sizeTable;
+        var html = '<table class="size-table">';
+        
+        // Header
+        html += '<thead><tr>';
+        table.headers.forEach(function(header) {
+            html += '<th>' + header + '</th>';
+        });
+        html += '</tr></thead>';
+        
+        // Rows
+        html += '<tbody>';
+        table.rows.forEach(function(row) {
+            html += '<tr>';
+            table.headers.forEach(function(header, index) {
+                var headerLower = header.toLowerCase();
+                var value = '';
+                
+                // Map headers to row properties based on content
+                if (headerLower.indexOf('size') !== -1 || headerLower === 'size') {
+                    value = row.size || '';
+                } else if (headerLower.indexOf('chiều cao') !== -1 || headerLower.indexOf('chieu cao') !== -1) {
+                    value = row.height || '';
+                } else if (headerLower.indexOf('cân nặng') !== -1 || headerLower.indexOf('can nang') !== -1) {
+                    value = row.weight || '';
+                } else if (headerLower.indexOf('vòng ngực') !== -1 || headerLower.indexOf('vong nguc') !== -1 || headerLower.indexOf('ngực') !== -1) {
+                    value = row.chest || '';
+                } else if (headerLower.indexOf('vòng eo') !== -1 || headerLower.indexOf('vong eo') !== -1 || headerLower.indexOf('eo') !== -1) {
+                    value = row.waist || '';
+                } else if (headerLower.indexOf('vòng mông') !== -1 || headerLower.indexOf('vong mong') !== -1 || headerLower.indexOf('mông') !== -1) {
+                    value = row.hip || '';
+                } else if (headerLower.indexOf('dài') !== -1 || headerLower.indexOf('dai') !== -1 || headerLower.indexOf('length') !== -1) {
+                    value = row.length || '';
+                } else {
+                    // Fallback: try to get property by index or common names
+                    var props = ['size', 'height', 'weight', 'chest', 'waist', 'hip', 'length'];
+                    if (props[index]) {
+                        value = row[props[index]] || '';
+                    }
+                }
+                
+                html += '<td>' + value + '</td>';
+            });
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        
+        return html;
+    }
+
+    // Function to render measurement guide
+    function renderMeasurementGuide(category) {
+        var html = '<div class="measurement-guide">';
+        category.measurements.forEach(function(measurement) {
+            html += '<div class="measurement-item">';
+            html += '<h5>' + measurement.title + '</h5>';
+            html += '<p>' + measurement.description + '</p>';
+            html += '</div>';
+        });
+        html += '</div>';
+        return html;
+    }
+
+    // Store current category for recommendation
+    var currentCategory = null;
+
+    // Initialize popup with category
+    window.initSizeGuidePopup = function(categoryName) {
+        currentCategory = getCategoryFromName(categoryName);
+        
+        // Render size table
+        document.getElementById('sizeTableContent').innerHTML = renderSizeTable(currentCategory);
+        
+        // Render measurement guide
+        document.getElementById('measurementContent').innerHTML = renderMeasurementGuide(currentCategory);
+    };
+
+    // Initialize with category from viewbag if available
+    if (typeof categoryName !== 'undefined' && categoryName) {
+        window.initSizeGuidePopup(categoryName);
+    }
+</script>
+

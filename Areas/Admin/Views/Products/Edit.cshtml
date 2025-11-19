@@ -1,0 +1,252 @@
+﻿@model KStore.Models.Product
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+<script src="https://cdn.ckeditor.com/4.16.0/standard/ckeditor.js"></script>
+s<h2>Edit</h2>
+@using (Html.BeginForm("Edit", "Products", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.idProduct)
+        @Html.HiddenFor(model => model.codeProduct)
+        <div class="card" style="margin-top: 37px">
+            <div class="card-body">
+                <h4>Sửa sản phẩm</h4>
+                <h2 style="color:red">@ViewBag.ThongBao</h2>
+                <div class="m-t-15">
+                    <form id="form-validation">
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label control-label">Tên Sản phẩm*</label>
+                            <div class="col-md-5">
+                                <input type="text" class="form-control" name="nameProduct" value="@Model.nameProduct">
+                                @Html.ValidationMessageFor(model => model.nameProduct, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label control-label">Mô tả*</label>
+                            <div class="col-md-5">
+                                @Html.TextAreaFor(model => model.describe)
+
+                                @Html.ValidationMessageFor(model => model.describe, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label control-label">Ảnh sản phẩm*</label>
+                            <div class="col-md-8">
+                                <input type="file" name="ProductImages" multiple accept="image/*" class="form-control" id="product-images-input" />
+                                <small class="form-text text-muted">Có thể chọn nhiều ảnh cùng lúc. Ảnh đầu tiên sẽ là ảnh chính.</small>
+                                @Html.Hidden("oldimage", @Model.thumb)
+                                @Html.ValidationMessageFor(model => model.thumb, "", new { @class = "text-danger" })
+                                
+                                <!-- Preview container for new images -->
+                                <div class="image-preview-container mt-3" id="image-preview-container" style="display: none;">
+                                    <h6>Ảnh mới sẽ được upload:</h6>
+                                    <div class="row" id="new-images-preview"></div>
+                                </div>
+                                
+                                <!-- Existing images container -->
+                                @{
+                                    var existingImages = !string.IsNullOrEmpty(Model.thumb) ? Model.thumb.Split(',').Select(img => img.Trim()).Where(img => !string.IsNullOrEmpty(img)).ToList() : new List<string>();
+                                }
+                                <!-- Always create remainingImages hidden input, even if empty -->
+                                <input type="hidden" name="remainingImages" id="remaining-images-input" value="@(string.IsNullOrEmpty(Model.thumb) ? "" : Model.thumb)" />
+                                
+                                @if (existingImages.Any())
+                                {
+                                    <div class="existing-images-container mt-3">
+                                        <h6>Ảnh hiện có:</h6>
+                                        <div class="row" id="existing-images-list">
+                                            @for (int i = 0; i < existingImages.Count; i++)
+                                            {
+                                                var imageName = existingImages[i];
+                                                <div class="col-md-3 mb-3 existing-image-item" data-image-name="@imageName">
+                                                    <div class="position-relative" style="border: 2px solid #ddd; padding: 5px; border-radius: 5px;">
+                                                        @if (i == 0)
+                                                        {
+                                                            <span class="badge badge-success" style="position: absolute; top: 5px; right: 5px; z-index: 10;">Ảnh chính</span>
+                                                        }
+                                                        <img src="~/Areas/Admin/Images/Product_Images/@imageName" alt="Product image @(i+1)" class="img-thumbnail" style="width: 100%; height: 150px; object-fit: cover;" />
+                                                        <button type="button" class="btn btn-sm btn-danger mt-2 w-100 remove-existing-image" data-image-name="@imageName">Xóa</button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label control-label">Trạng thái mở bán*</label>
+                            <div class="col-md-5">
+                                <div class="switch m-r-10">
+                                    <input type="checkbox" id="switch-1" name="stock" value="true">
+                                    <label for="switch-1"></label>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label control-label">Giá sản phẩm*</label>
+                            <div class="col-md-5">
+                                <input type="number" class="form-control" name="price" value="@Model.price">
+                                @Html.ValidationMessageFor(model => model.price, "", new { @class = "text-danger" })
+
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label control-label">Danh mục sản phẩm*</label>
+                            <div class="col-md-5">
+                                @Html.DropDownList("idProductCategory", null, htmlAttributes: new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.idProductCategory, "", new { @class = "text-danger" })
+
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label control-label">Ngày thêm sản phẩm*</label>
+                            <div class="col-md-5">
+                                <input type="text" class="form-control" name="updateDay" value="@string.Format("{0:yyyy-MM-dd}",Model.updateDay)">
+                                @Html.ValidationMessageFor(model => model.updateDay, "", new { @class = "text-danger" })
+
+                            </div>
+                        </div>
+
+                        <div class="form-group text-left">
+                            <button class="btn btn-success btn-tone m-r-5">Submit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div>
+                @Html.ActionLink("Quay về danh sách sản phẩm", "Index")
+            </div>
+        </div>
+    </div>
+}
+<script>
+    CKEDITOR.replace('describe');
+    
+    // Multiple image preview and management
+    (function() {
+        var imageInput = document.getElementById('product-images-input');
+        var previewContainer = document.getElementById('image-preview-container');
+        var newImagesPreview = document.getElementById('new-images-preview');
+        var existingImagesList = document.getElementById('existing-images-list');
+        var remainingImagesInput = document.getElementById('remaining-images-input');
+        var remainingImages = remainingImagesInput ? remainingImagesInput.value.split(',').filter(function(img) { return img.trim() !== ''; }) : [];
+        
+        // Handle new image selection
+        if (imageInput) {
+            imageInput.addEventListener('change', function(e) {
+                var files = e.target.files;
+                newImagesPreview.innerHTML = '';
+                
+                if (files.length > 0) {
+                    previewContainer.style.display = 'block';
+                    
+                    for (var i = 0; i < files.length; i++) {
+                        var file = files[i];
+                        if (file.type.startsWith('image/')) {
+                            var reader = new FileReader();
+                            reader.onload = function(e) {
+                                var col = document.createElement('div');
+                                col.className = 'col-md-3 mb-3';
+                                col.innerHTML = '<div class="position-relative" style="border: 2px solid #28a745; padding: 5px; border-radius: 5px;">' +
+                                    '<img src="' + e.target.result + '" alt="Preview" class="img-thumbnail" style="width: 100%; height: 150px; object-fit: cover;" />' +
+                                    '<button type="button" class="btn btn-sm btn-danger mt-2 w-100 remove-new-image">Xóa</button>' +
+                                    '</div>';
+                                
+                                col.querySelector('.remove-new-image').addEventListener('click', function() {
+                                    col.remove();
+                                    if (newImagesPreview.children.length === 0) {
+                                        previewContainer.style.display = 'none';
+                                    }
+                                });
+                                
+                                newImagesPreview.appendChild(col);
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    }
+                } else {
+                    previewContainer.style.display = 'none';
+                }
+            });
+        }
+        
+        // Handle existing image removal
+        if (existingImagesList) {
+            existingImagesList.addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-existing-image')) {
+                    var imageName = e.target.getAttribute('data-image-name');
+                    if (confirm('Bạn có chắc muốn xóa ảnh này? Ảnh sẽ bị xóa khi bạn submit form.')) {
+                        // Remove from remaining images array
+                        remainingImages = remainingImages.filter(function(img) {
+                            return img.trim() !== imageName.trim();
+                        });
+                        
+                        // Update hidden input - always update, even if empty
+                        if (remainingImagesInput) {
+                            remainingImagesInput.value = remainingImages.length > 0 ? remainingImages.join(',') : '';
+                        }
+                        
+                        // Remove from DOM
+                        var imageItem = e.target.closest('.existing-image-item');
+                        if (imageItem) {
+                            imageItem.remove();
+                        }
+                        
+                        // If no images left, show message
+                        if (existingImagesList.children.length === 0) {
+                            existingImagesList.innerHTML = '<div class="col-12"><p class="text-muted">Chưa có ảnh nào. Vui lòng upload ít nhất 1 ảnh.</p></div>';
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Ensure remainingImagesInput is always updated before form submit
+        var form = document.querySelector('form[enctype="multipart/form-data"]');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // Final update before submit - ALWAYS collect from DOM to ensure accuracy
+                if (remainingImagesInput) {
+                    var finalRemaining = [];
+                    
+                    // First, try to collect from DOM (most accurate)
+                    if (existingImagesList) {
+                        var existingItems = existingImagesList.querySelectorAll('.existing-image-item');
+                        existingItems.forEach(function(item) {
+                            var imgName = item.getAttribute('data-image-name');
+                            if (imgName && imgName.trim() !== '') {
+                                finalRemaining.push(imgName.trim());
+                            }
+                        });
+                    }
+                    
+                    // If we collected from DOM, use that; otherwise use the tracked array
+                    if (finalRemaining.length > 0) {
+                        remainingImagesInput.value = finalRemaining.join(',');
+                    } else if (remainingImages.length > 0) {
+                        // Fallback to tracked array if DOM collection failed
+                        remainingImagesInput.value = remainingImages.join(',');
+                    } else {
+                        // If both are empty, check if we should preserve old images
+                        // (This will be handled by server-side logic)
+                        remainingImagesInput.value = '';
+                    }
+                }
+                
+                // Debug: log to console (can be removed in production)
+                console.log('Submitting form:');
+                console.log('- remainingImages:', remainingImagesInput ? remainingImagesInput.value : 'not found');
+                console.log('- ProductImages count:', imageInput ? imageInput.files.length : 0);
+                console.log('- existingImagesList items:', existingImagesList ? existingImagesList.querySelectorAll('.existing-image-item').length : 0);
+            });
+        }
+    })();
+</script>

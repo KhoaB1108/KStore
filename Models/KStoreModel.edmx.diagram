@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="5bf7d4d2200148edb579c40e890d96b1" Name="Diagram1">
+        <EntityTypeShape EntityType="dbKStoreModel.Customer" Width="1.5" PointX="1.5" PointY="13.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.Order" Width="1.5" PointX="0.75" PointY="10" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.OrderDetail" Width="1.5" PointX="3" PointY="5" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.Product" Width="1.5" PointX="3.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.Product_Size" Width="1.5" PointX="7.25" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.ProductCategory" Width="1.5" PointX="1.5" PointY="1.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.Size" Width="1.5" PointX="0.75" PointY="5.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.sysdiagram" Width="1.5" PointX="2.75" PointY="9" IsExpanded="true" />
+        <EntityTypeShape EntityType="dbKStoreModel.UserAdmin" Width="1.5" PointX="4.75" PointY="9" IsExpanded="true" />
+        <AssociationConnector Association="dbKStoreModel.FK_Order_Customer" ManuallyRouted="false" />
+        <AssociationConnector Association="dbKStoreModel.FK_OrderDetail_Order" ManuallyRouted="false" />
+        <AssociationConnector Association="dbKStoreModel.FK_OrderDetail_Product_Size" ManuallyRouted="false" />
+        <AssociationConnector Association="dbKStoreModel.FK_OrderDetail_Size" ManuallyRouted="false" />
+        <AssociationConnector Association="dbKStoreModel.FK_Product_ProductCategory" ManuallyRouted="false" />
+        <AssociationConnector Association="dbKStoreModel.FK_Product_Size_Product" ManuallyRouted="false" />
+        <AssociationConnector Association="dbKStoreModel.FK_Product_Size_Size" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="dbKStoreModel.Discount" Width="1.5" PointX="6.375" PointY="0.75" />
+        <EntityTypeShape EntityType="dbKStoreModel.Voucher" Width="1.5" PointX="0.75" PointY="18.5" />
+        <EntityTypeShape EntityType="dbKStoreModel.VoucherUsage" Width="1.5" PointX="3.75" PointY="12.25" />
+        <AssociationConnector Association="dbKStoreModel.FK_VoucherUsage_Customer" />
+        <AssociationConnector Association="dbKStoreModel.FK_Order_Voucher" />
+        <AssociationConnector Association="dbKStoreModel.FK_VoucherUsage_Order" />
+        <AssociationConnector Association="dbKStoreModel.FK_VoucherUsage_Voucher" />
+        <AssociationConnector Association="dbKStoreModel.Product_Voucher" />
+        <EntityTypeShape EntityType="dbKStoreModel.Cart" Width="1.5" PointX="7" PointY="8.625" />
+        <AssociationConnector Association="dbKStoreModel.FK_Cart_Customer" />
+        <AssociationConnector Association="dbKStoreModel.FK_Cart_Product" />
+        <AssociationConnector Association="dbKStoreModel.FK_Cart_Size" />
+        </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

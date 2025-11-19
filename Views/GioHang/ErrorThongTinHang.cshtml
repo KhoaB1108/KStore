@@ -1,0 +1,60 @@
+﻿@{
+    ViewBag.Title = "ErrorThongTinHang";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #f7f9fc;
+    }
+
+    .error-box {
+        border-radius: 20px;
+        max-width: 480px;
+        padding: 40px;
+        text-align: center;
+        background: #fff;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .error-icon {
+        font-size: 4rem;
+        color: #ffc107;
+        margin-bottom: 15px;
+    }
+
+    .error-title {
+        font-weight: 700;
+        font-size: 1.8rem;
+        color: #0d6efd;
+        margin-bottom: 10px;
+    }
+
+    .error-message {
+        color: #333;
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+
+    .error-note {
+        font-size: 1rem;
+        color: #6c757d;
+        margin-bottom: 30px;
+    }
+
+    .btn-primary {
+        border-radius: 50px;
+        padding: 10px 25px;
+        font-weight: 500;
+    }
+</style>
+
+<div class="d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="error-box">
+        <div class="error-icon">😞</div>
+        <h3 class="error-title">Không có sản phẩm</h3>
+        <p class="error-message">Whoops! Bạn vui lòng đăng nhập để xem thông tin đơn hàng.</p>
+        <p class="error-note">Đăng nhập xong bạn quay lại đây nhé.</p>
+        <a href="/Account/Login" class="btn btn-primary">Đăng nhập ngay</a>
+    </div>
+</div>

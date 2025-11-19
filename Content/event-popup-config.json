@@ -1,0 +1,9 @@
+{
+  "isEnabled": true,
+  "title": "Winter Sale",
+  "description": "Chương trình khuyến mãi đặc biệt mùa đông với nhiều ưu đãi hấp dẫn",
+  "imageUrl": "~/Content/assets/img/events/winter-sale-banner.jpg",
+  "buttonText": "Xem ngay",
+  "buttonUrl": "/Home/LayTatCaSanPham"
+}
+

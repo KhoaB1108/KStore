@@ -1,0 +1,147 @@
+﻿@model KStore.Models.Product
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+<h2>Create</h2>
+<script src="https://cdn.ckeditor.com/4.16.0/standard/ckeditor.js"></script>
+
+@using (Html.BeginForm("Create", "Products", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card" style="margin-top: 37px">
+        <div class="card-body">
+            <h4>Thêm mới khách hàng</h4>
+            <h2 style="color:red">@ViewBag.ThongBao</h2>
+            <div class="m-t-15">
+                <form id="form-validation">
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Tên Sản phẩm*</label>
+                        <div class="col-md-5">
+                            <input type="text" class="form-control" name="nameProduct">
+                            @Html.ValidationMessageFor(m => m.nameProduct, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Mô tả*</label>
+                        <div class="col-md-5">
+                            <textarea name="describe" id="mota"> </textarea>
+                            @Html.ValidationMessageFor(model => model.describe, "", new { @class = "text-danger" })
+                        </div>
+
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Ảnh sản phẩm*</label>
+                        <div class="col-md-8">
+                            <input type="file" name="ProductImages" multiple accept="image/*" class="form-control" id="product-images-input" />
+                            <small class="form-text text-muted">Có thể chọn nhiều ảnh cùng lúc. Ảnh đầu tiên sẽ là ảnh chính.</small>
+                            
+                            <!-- Preview container for new images -->
+                            <div class="image-preview-container mt-3" id="image-preview-container" style="display: none;">
+                                <h6>Ảnh sẽ được upload:</h6>
+                                <div class="row" id="new-images-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Trạng thái mở bán:</label>
+                        <div class="form-group d-flex align-items-center">
+                            <div class="switch m-r-10">
+                                <input type="checkbox" id="switch-1" name="stock" value="true">
+                                <label for="switch-1"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Giá sản phẩm*</label>
+                        <div class="col-md-5">
+                            <input type="number" class="form-control" name="price">
+                            @Html.ValidationMessageFor(m => m.price, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Danh mục sản phẩm*</label>
+                        <div class="col-md-5">
+                            @Html.DropDownList("idProductCategory", null, htmlAttributes: new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Ngày thêm sản phẩm*</label>
+                        <div class="col-md-5">
+                            <input type="date" class="form-control" name="updateDay">
+                            @Html.ValidationMessageFor(m => m.updateDay, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group text-left">
+                        <button class="btn btn-success btn-tone m-r-5">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div>
+            @Html.ActionLink("Quay về danh sách sản phẩm", "Index")
+        </div>
+    </div>
+}
+<script src="~/Areas/Style/ckeditor/ckeditor.js"></script>
+<script>
+    CKEDITOR.replace('mota');
+    
+    // Multiple image preview
+    (function() {
+        var imageInput = document.getElementById('product-images-input');
+        var previewContainer = document.getElementById('image-preview-container');
+        var newImagesPreview = document.getElementById('new-images-preview');
+        
+        if (imageInput) {
+            imageInput.addEventListener('change', function(e) {
+                var files = e.target.files;
+                newImagesPreview.innerHTML = '';
+                
+                if (files.length > 0) {
+                    previewContainer.style.display = 'block';
+                    
+                    for (var i = 0; i < files.length; i++) {
+                        var file = files[i];
+                        if (file.type.startsWith('image/')) {
+                            var reader = new FileReader();
+                            reader.onload = function(e) {
+                                var col = document.createElement('div');
+                                col.className = 'col-md-3 mb-3';
+                                col.innerHTML = '<div class="position-relative" style="border: 2px solid #28a745; padding: 5px; border-radius: 5px;">' +
+                                    (newImagesPreview.children.length === 0 ? '<span class="badge badge-success" style="position: absolute; top: 5px; right: 5px; z-index: 10;">Ảnh chính</span>' : '') +
+                                    '<img src="' + e.target.result + '" alt="Preview" class="img-thumbnail" style="width: 100%; height: 150px; object-fit: cover;" />' +
+                                    '<button type="button" class="btn btn-sm btn-danger mt-2 w-100 remove-new-image">Xóa</button>' +
+                                    '</div>';
+                                
+                                col.querySelector('.remove-new-image').addEventListener('click', function() {
+                                    col.remove();
+                                    if (newImagesPreview.children.length === 0) {
+                                        previewContainer.style.display = 'none';
+                                    } else {
+                                        // Update first image badge
+                                        var firstImage = newImagesPreview.querySelector('.col-md-3');
+                                        if (firstImage && !firstImage.querySelector('.badge')) {
+                                            var badge = document.createElement('span');
+                                            badge.className = 'badge badge-success';
+                                            badge.style.cssText = 'position: absolute; top: 5px; right: 5px; z-index: 10;';
+                                            badge.textContent = 'Ảnh chính';
+                                            firstImage.querySelector('.position-relative').insertBefore(badge, firstImage.querySelector('.position-relative').firstChild);
+                                        }
+                                    }
+                                });
+                                
+                                newImagesPreview.appendChild(col);
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    }
+                } else {
+                    previewContainer.style.display = 'none';
+                }
+            });
+        }
+    })();
+</script>

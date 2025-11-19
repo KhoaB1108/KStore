@@ -1,0 +1,57 @@
+﻿@model IEnumerable<KStore.Models.Product_Size>
+@{
+    // Get category name from ViewBag or from model
+    var categoryName = ViewBag.CategoryName as string ?? "";
+    if (string.IsNullOrEmpty(categoryName) && Model.Any())
+    {
+        var firstProductSize = Model.FirstOrDefault();
+        if (firstProductSize != null && firstProductSize.Product != null && firstProductSize.Product.ProductCategory != null)
+        {
+            categoryName = firstProductSize.Product.ProductCategory.nameProductCategory;
+        }
+    }
+}
+@if (Model.Any())
+{
+    <div data-product_id="2231384" data-threshold_min="30" data-threshold_max="100" data-total="6">
+        <table class="variations" cellspacing="0" role="presentation">
+            <tbody>
+                <tr>
+                    <th class="label">
+                        <label for="pa_size">Chọn Size : </label>
+                        <a href="#" class="size-guide-help-btn" data-category="@categoryName" title="Hướng dẫn chọn size">
+                            <i class="fa fa-question-circle"></i> Hướng dẫn chọn size
+                        </a>
+                    </th>
+                    <td class="value">
+                        <div class="variable-items-wrapper button-variable-items-wrapper wvs-style-squared" data-attribute_name="attribute_pa_size" data-attribute_values="[&quot;xxs&quot;,&quot;extra-small&quot;,&quot;small&quot;,&quot;medium&quot;,&quot;large&quot;,&quot;extra-large&quot;]">
+                            <select id="txtSize" name="txtSize" class="form-control" style="width: 60px;">
+                                @foreach (var item in Model)
+                                {
+                                    <option value="@item.Size.idSize" data-quantity="@item.quantity">@item.Size.nameSize</option>
+                                }
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div data-product_id="2231384" data-threshold_min="30" data-threshold_max="100" data-total="6">
+        <table class="variations" cellspacing="0" role="presentation">
+            <tbody>
+                <tr>
+                    <th class="label"><label for="pa_size">Size</label></th>
+                    <td class="value">
+                        <div class="variable-items-wrapper button-variable-items-wrapper wvs-style-squared" data-attribute_name="attribute_pa_size" data-attribute_values="[&quot;xxs&quot;,&quot;extra-small&quot;,&quot;small&quot;,&quot;medium&quot;,&quot;large&quot;,&quot;extra-large&quot;]">
+                            <input type="text" value="Sản phẩm tạm hết hàng" readonly="False" style="width: 180px;"/>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}

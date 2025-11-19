@@ -1,0 +1,118 @@
+@model IEnumerable<KStore.Models.Voucher>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    int i = 0;
+}
+
+<div class="card" style="margin-top: 60px;">
+    <div class="card-body">
+        <div class="row m-b-30">
+            <div class="col-lg-8">
+            </div>
+            <div class="col-lg-4 text-right">
+                <a href="@Url.Action("Create", "Vouchers")">
+                    <button class="btn btn-primary btn-tone m-r-5">
+                        <i class="anticon anticon-plus-circle m-r-5"></i>
+                        Thêm voucher
+                    </button>
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover e-commerce-table" id="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">STT</th>
+                            <th scope="col">Mã voucher</th>
+                            <th scope="col">Tên voucher</th>
+                            <th scope="col">Loại giảm giá</th>
+                            <th scope="col">Giá trị giảm</th>
+                            <th scope="col">Ngày bắt đầu</th>
+                            <th scope="col">Ngày kết thúc</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Đã sử dụng</th>
+                            <th scope="col">#</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                                i++;
+                                <tr>
+                                    <td>
+                                        #@i
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <h6 class="m-b-0">@item.codeVoucher</h6>
+                                        </div>
+                                    </td>
+                                    <td>@item.nameVoucher</td>
+                                    <td>
+                                        @if (item.discountType == "Percentage")
+                                        {
+                                            <span>Phần trăm</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Số tiền cố định</span>
+                                        }
+                                    </td>
+                                    <td>@item.DiscountDisplay</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div>@string.Format("{0:dd-MM-yyyy HH:mm}", item.startDate)</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div>@string.Format("{0:dd-MM-yyyy HH:mm}", item.endDate)</div>
+                                        </div>
+                                    </td>
+                                    @if (item.isActive && item.IsValid)
+                                    {
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="badge badge-success badge-dot m-r-10"></div>
+                                                <div>Đang hoạt động</div>
+                                            </div>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="badge badge-danger badge-dot m-r-10"></div>
+                                                <div>Không hoạt động</div>
+                                            </div>
+                                        </td>
+                                    }
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div>@item.usedCount / @(item.usageLimit.HasValue ? item.usageLimit.Value.ToString() : "∞")</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="/Admin/Vouchers/Details?id=@item.idVoucher">
+                                            <button class="btn btn-info btn-tone m-r-5">Xem</button>
+                                        </a> |
+                                        <a href="/Admin/Vouchers/Edit?id=@item.idVoucher">
+                                            <button class="btn btn-success btn-tone m-r-5">Sửa</button>
+                                        </a> |
+                                        <a href="/Admin/Vouchers/Delete?id=@item.idVoucher">
+                                            <button class="btn btn-danger btn-tone m-r-5">Xóa</button>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

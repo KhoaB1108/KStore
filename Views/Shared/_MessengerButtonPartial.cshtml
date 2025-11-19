@@ -1,0 +1,18 @@
+<!-- Messenger Button Widget -->
+<div id="messenger-button-container" style="position: fixed; bottom: 90px; right: 20px; z-index: 10000; display: block; visibility: visible;">
+    <!-- Messenger Button -->
+    <div id="messenger-button" onclick="openMessengerChat()" title="Nhắn tin với chúng tôi qua Messenger" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #0084FF 0%, #006AFF 100%); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 132, 255, 0.4);">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 32px; height: 32px; display: block;">
+            <!-- Lightning bolt icon (Messenger official style) -->
+            <path d="M16.5 7L11.5 15.5H15.5L12.5 25L21.5 15.5H17.5L16.5 7Z" fill="white" stroke="white" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+</div>
+
+<script>
+    function openMessengerChat() {
+        // Open Facebook Messenger with shop page_id
+        // Khi user nhắn tin, tin nhắn sẽ hiển thị trên trang Facebook Messenger của cửa hàng để nhân viên có thể trả lời
+        window.open('https://m.me/61553444594741', '_blank');
+    }
+</script>

@@ -1,0 +1,131 @@
+@{
+    // Kiểm tra flag đăng nhập (để hiển thị popup khi vừa đăng nhập)
+    bool showPopupOnLogin = Session["ShowEventPopup"] != null && (bool)Session["ShowEventPopup"] == true;
+    
+    // Lấy cấu hình từ ViewBag hoặc tự load từ JSON file
+    var popupConfig = ViewBag.EventPopupConfig as dynamic;
+    
+    // Nếu ViewBag không có, tự load từ JSON file
+    if (popupConfig == null)
+    {
+        try
+        {
+            string configPath = Server.MapPath("~/Content/event-popup-config.json");
+            if (System.IO.File.Exists(configPath))
+            {
+                string jsonContent = System.IO.File.ReadAllText(configPath);
+                popupConfig = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonContent);
+            }
+        }
+        catch
+        {
+            // Nếu không đọc được, sử dụng mặc định
+        }
+    }
+    
+    // Lấy giá trị từ config hoặc sử dụng mặc định
+    bool isEnabled = true;
+    string title = "Winter Sale";
+    string description = "Chương trình khuyến mãi đặc biệt";
+    string imageUrl = "~/Content/assets/img/events/winter-sale-banner.jpg";
+    string buttonText = "Xem ngay";
+    string buttonUrl = Url.Action("LayTatCaSanPham", "Home");
+    
+    if (popupConfig != null)
+    {
+        try
+        {
+            if (popupConfig.IsEnabled != null)
+            {
+                isEnabled = (bool)popupConfig.IsEnabled;
+            }
+            if (popupConfig.Title != null)
+            {
+                title = popupConfig.Title.ToString();
+            }
+            if (popupConfig.Description != null)
+            {
+                description = popupConfig.Description.ToString();
+            }
+            if (popupConfig.ImageUrl != null)
+            {
+                imageUrl = popupConfig.ImageUrl.ToString();
+            }
+            if (popupConfig.ButtonText != null)
+            {
+                buttonText = popupConfig.ButtonText.ToString();
+            }
+            if (popupConfig.ButtonUrl != null)
+            {
+                buttonUrl = popupConfig.ButtonUrl.ToString();
+            }
+        }
+        catch
+        {
+            // Nếu có lỗi khi đọc config, sử dụng giá trị mặc định đã set ở trên
+        }
+    }
+    
+    // Popup hiển thị cho tất cả người dùng (khi isEnabled == true, mặc định là true)
+    // HOẶC hiển thị khi vừa đăng nhập (showPopupOnLogin == true)
+    bool shouldShow = isEnabled || showPopupOnLogin;
+    
+    // Sau khi render với flag đăng nhập, tắt flag để không hiển thị lại trong session này
+    if (showPopupOnLogin)
+    {
+        Session["ShowEventPopup"] = false;
+    }
+}
+
+@if (shouldShow)
+{
+    <!-- Event Popup Overlay -->
+    <div id="eventPopupOverlay" class="event-popup-overlay">
+        <!-- Event Popup Modal -->
+        <div id="eventPopupModal" class="event-popup-modal">
+            <!-- Close Button -->
+            <button id="eventPopupClose" class="event-popup-close" aria-label="Đóng">
+                <i class="fa fa-times"></i>
+            </button>
+            
+            <!-- Popup Content -->
+            <div class="event-popup-content">
+                <!-- Winter Sale Banner Image -->
+                <div class="event-popup-image-container">
+                    <img src="@Url.Content(imageUrl)" alt="Winter Sale" class="event-popup-image" />
+                </div>
+                
+                <!-- Popup Text Content -->
+                <div class="event-popup-text">
+                    <h2 class="event-popup-title">@title</h2>
+                    <p class="event-popup-description">@description</p>
+                    <div class="event-popup-discount">
+                        <span class="discount-label">UP TO</span>
+                        <span class="discount-percent">50%</span>
+                        <span class="discount-off">OFF</span>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="event-popup-actions">
+                    <a href="@buttonUrl" class="event-popup-btn event-popup-btn-primary">
+                        @buttonText
+                    </a>
+                    <button id="eventPopupCloseBtn" class="event-popup-btn event-popup-btn-secondary">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Popup sẽ được hiển thị tự động khi trang load
+        // Nếu showPopupOnLogin = true, sẽ bỏ qua localStorage check
+        window.eventPopupConfig = {
+            autoShow: true,
+            showOnLogin: @(showPopupOnLogin ? "true" : "false")
+        };
+    </script>
+}
+

@@ -1,0 +1,362 @@
+﻿@using KStore.Models
+@model List<KStore.Models.GioHang>
+@{
+    ViewBag.Title = "ĐẶT HÀNG";
+    Layout = null;
+    int i = 0;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ĐẶT HÀNG</title>
+</head>
+<link href="~/Areas/Style/assets/css/app.min.css" rel="stylesheet">
+<body>
+    <h2 style="color:red;">@ViewBag.ThongBao</h2>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-body">
+                @{
+                    Customer customer = (Customer)Session["Customer"];
+                }
+                @using (Html.BeginForm())
+                {
+                    @Html.ValidationSummary(true)
+
+
+                    <div id="invoice" class="p-h-30">
+
+                        <div class="m-t-15 lh-2">
+                            <div class="inline-block">
+                                <img class="img-fluid" src="assets/images/logo/logo.png" alt="">
+                                <address class="p-l-10">
+                                    <span class="font-weight-semibold text-dark"></span><br>
+                                    <span></span><br>
+                                    <span></span><br>
+                                    <abbr class="text-dark" title="Phone"></abbr>
+                                    <span></span>
+                                </address>
+                            </div>
+                            <div class="float-right">
+                                <h2>THÔNG TIN ĐƠN HÀNG</h2>
+                                <h2 style="color:red;">@ViewBag.ThongBao</h2>
+                            </div>
+                        </div>
+                        <div class="row m-t-20 lh-2">
+                            <div class="col-sm-9">
+                                <h3 class="p-l-10 m-t-10">THÔNG TIN KHÁCH HÀNG:</h3>
+                                <address class="p-l-10 m-t-10">
+                                    <span class="font-weight-semibold text-dark">Tên khách hàng : @customer.nameCustomer </span><br>
+                                    <span>Địa chỉ : @customer.address</span><br>
+                                </address>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="m-t-80">
+                                    <div class="text-dark text-uppercase d-inline-block">
+                                        <span class="font-weight-semibold text-dark">Số điện thoại :</span>
+                                    </div>
+                                    <div class="float-right">@customer.phone</div>
+                                </div>
+                                <div class="text-dark text-uppercase d-inline-block">
+                                    <span class="font-weight-semibold text-dark">Ngày đặt hàng :</span>
+                                </div>
+                                <div class="float-right">@DateTime.Now.ToShortDateString()</div>
+                            </div>
+                        </div>
+                        <div class="m-t-20">
+                            <div class="table-responsive">
+
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>STT</th>
+                                            <th>Hình</th>
+                                            <th>Sản phẩm</th>
+                                            <th>Số lượng</th>
+                                            <th>Size</th>
+                                            <th>Đơn giá</th>
+                                            <th>Thành tiền</th>
+                                        </tr>
+                                    </thead>
+                                    @foreach (var item in Model)
+                                    {
+                                        i++;
+                                        <tbody>
+                                            <tr>
+                                                <th>#@i</th>
+                                                <td><img class="img-fluid rounded" src="~/Areas/Admin/Images/Product_Images/@item.sAnhSanPham" style="max-width: 60px" alt=""></td>
+                                                <td>@item.sTenSanPham</td>
+                                                <td>@item.iSoLuong</td>
+                                                <td>@item.nameSize</td>
+                                                <td>@string.Format("{0:#,##0,0}", @item.dDonGia)</td>
+                                                <td>@string.Format("{0:#,##0,0}", @item.ThanhTien)</td>
+
+                                            </tr>
+                                        </tbody>
+                                    }
+                                </table>
+
+                            </div>
+                            <div class="row m-t-30 lh-1-8">
+                                <div class="col-sm-12">
+                                    <div class="float-right text-right">
+                                        <p>Số lượng sản phẩm: @string.Format("{0:#,##0}", @ViewBag.TongSoLuong)</p>
+
+                                        <hr>
+                                        <h3><span class="font-weight-semibold text-dark">Thành tiền :</span> @string.Format("{0:#,##0,0} VNĐ", @ViewBag.TongTien)</h3>
+                                        <p><span class="font-weight-semibold text-dark">Phí ship :</span> 40,000 VNĐ</p>
+                                        
+                                        @{
+                                            double tongTienShipBeforeDiscount = Model != null && Model.Count > 0 ? Model.Sum(n => n.ThanhTienShip) : 0;
+                                            double discountAmount = ViewBag.DiscountAmount != null ? (double)ViewBag.DiscountAmount : 0;
+                                            double tongTienShipAfterDiscount = tongTienShipBeforeDiscount - discountAmount;
+                                        }
+                                        
+                                        @if (ViewBag.AppliedVoucher != null && discountAmount > 0)
+                                        {
+                                            <p class="text-danger">
+                                                <span class="font-weight-semibold">Giảm giá (@ViewBag.AppliedVoucher.code) :</span> 
+                                                -@string.Format("{0:#,##0,0} VNĐ", discountAmount)
+                                            </p>
+                                            <div class="alert alert-success mt-2 mb-2" style="padding: 10px; font-size: 14px;">
+                                                <i class="mdi mdi-tag-check me-2"></i>
+                                                <strong>Mã giảm giá đã áp dụng: @ViewBag.AppliedVoucher.code</strong>
+                                            </div>
+                                        }
+                                        
+                                        <hr>
+                                        <h3><span class="font-weight-semibold text-dark">Tổng cộng :</span> @string.Format("{0:#,##0,0} VNĐ", tongTienShipAfterDiscount)</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row m-t-30">
+                                <div class="col-sm-12">
+                                    <h3 class="p-l-10 m-t-10">PHƯƠNG THỨC THANH TOÁN:</h3>
+                                    <div class="p-l-10 m-t-10">
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="radio" name="CheckPay" id="paymentCOD" value="COD" checked>
+                                            <label class="form-check-label" for="paymentCOD" style="font-size: 16px; cursor: pointer;">
+                                                <strong>COD</strong> - Thanh toán khi nhận hàng
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="radio" name="CheckPay" id="paymentChuyenKhoan" value="Chuyển khoản">
+                                            <label class="form-check-label" for="paymentChuyenKhoan" style="font-size: 16px; cursor: pointer;">
+                                                <strong>Chuyển khoản</strong> - Chuyển khoản ngân hàng
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="chuyenKhoanSection" style="display: none; margin-top: 20px;">
+                                        <div style="background-color: #e3f2fd; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #2196f3;">
+                                            <p style="margin: 0; color: #1976d2; font-weight: bold; font-size: 14px;">
+                                                ⚠️ Vui lòng không nhấn F5 hoặc đóng trình duyệt trong quá trình Quét mã QR hoặc khi Giao dịch đang xử lý !
+                                            </p>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-lg-5">
+                                                <div style="border: 2px solid #dc3545; padding: 20px; border-radius: 10px; background-color: #fff; text-align: center;">
+                                                    <h6 style="color: #333; margin-bottom: 15px; font-weight: bold;">Ứng dụng mobile quét mã VNPAYQR</h6>
+                                                    <img src="@Url.Content("~/Content/assets/img/banks/qr-code-bui-nguyen-anh-khoa.png")" 
+                                                         alt="QR Code" 
+                                                         style="display: inline-block; padding: 15px; background-color: white; border-radius: 5px; margin-bottom: 15px; width: 250px; height: 250px; object-fit: contain;" 
+                                                         onerror="var img = this; console.error('QR Code image failed to load. Path:', img.src); console.error('Please ensure the file exists at: Content/assets/img/banks/qr-code-bui-nguyen-anh-khoa.png'); img.style.border='2px solid red'; img.style.backgroundColor='#f0f0f0'; img.alt='QR Code image not found. Please upload qr-code-bui-nguyen-anh-khoa.png to Content/assets/img/banks/';" />
+                                                    <p style="color: #2196f3; font-size: 14px; margin-bottom: 10px;">Scan to Pay</p>
+                                                    <p style="color: #666; font-size: 13px; margin-bottom: 5px;">
+                                                        Thanh toán mã đơn hàng #@DateTime.Now.ToString("yyyyMMddHHmmss")
+                                                    </p>
+                                                    @{
+                                                        double tongTienShipBeforeDiscountOrder = Model != null && Model.Count > 0 ? Model.Sum(n => n.ThanhTienShip) : 0;
+                                                        double discountAmountOrder = ViewBag.DiscountAmount != null ? (double)ViewBag.DiscountAmount : 0;
+                                                        double tongTienShipAfterDiscountOrder = tongTienShipBeforeDiscountOrder - discountAmountOrder;
+                                                    }
+                                                    <p style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
+                                                        @string.Format("{0:#,##0,0} VND", tongTienShipAfterDiscountOrder)
+                                                    </p>
+                                                    <a href="#" style="color: #007bff; font-size: 13px; text-decoration: underline;">Hướng dẫn thanh toán?</a>
+                                                </div>
+                                                <div style="margin-top: 15px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                                                    <p style="margin: 0; font-size: 13px; color: #333;">
+                                                        <strong>Thông tin tài khoản:</strong><br>
+                                                        <strong>Tên:</strong> BUI NGUYEN ANH KHOA<br>
+                                                        <strong>Số tài khoản:</strong> 5501215013221<br>
+                                                        <strong>Ngân hàng:</strong> Agribank - Chi nhánh thành phố Thủ Dầu Một - Bình Dương
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-7">
+                                                <div style="padding: 20px; background-color: #fff; border-radius: 10px; border: 1px solid #ddd;">
+                                                    <h6 style="color: #333; margin-bottom: 15px; font-weight: bold;">Sử dụng Mobile Banking hỗ trợ VNPAYQR</h6>
+                                                    <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Vui lòng chọn ngân hàng của bạn:</p>
+                                                    <div id="bankList" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-height: 500px; overflow-y: auto;">
+                                                        <!-- Danh sách ngân hàng sẽ được thêm bằng JavaScript -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row m-t-30 lh-2">
+                                <div class="col-sm-12">
+                                    <div class="border-bottom p-v-20">
+                                        <p class="text-opacity"><small>Chúng tôi luôn đặt <b>Khách hàng</b> lên hàng đầu. Hãy tin tưởng và ủng hộ chúng tôi</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row m-v-20">
+                                <div class="col-sm-6">
+                                    <img class="img-fluid text-opacity m-t-5" width="100" src="assets/images/logo/logo.png" alt="">
+                                </div>
+                                <div class="col-sm-6 text-right">
+                                    <small><span class="font-weight-semibold text-dark">Phone:</span> 0354384911</small>
+                                    <br>
+                                    <small>
+                                        2124802010292@student.tdmu.edu.vn
+                                    </small>
+                                    <div>
+                                        <small><span class="font-weight-semibold text-dark">Phone:</span> 0369924627</small>
+                                        <br>
+                                        <small>
+                                            2124802010524@student.tdmu.edu.vn
+                                        </small>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <tr style="height:40px;">
+                            <td></td>
+                            <td>
+                                <button class="btn btn-success btn-tone m-r-5">Đặt hàng</button>
+                            </td>
+                            <td>
+                                <a href="@Url.Action("GioHang","GioHang")">Quay lại giỏ hàng</a>
+                            </td>
+                        </tr>
+
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Danh sách ngân hàng với logo
+            var banks = [
+                { name: 'Vietcombank', value: 'Vietcombank', logo: 'vietcombank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'VCB Mobile Banking' },
+                { name: 'AGRIBANK', value: 'AGRIBANK', logo: 'agribank.png', hasImage: true, fallbackEmoji: '🏛️', desc: 'E-Mobile Banking' },
+                { name: 'BIDV', value: 'BIDV', logo: 'bidv.png', hasImage: true, fallbackEmoji: '🏢', desc: 'BIDV Smart Banking' },
+                { name: 'VietinBank', value: 'VietinBank', logo: 'vietinbank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'iPay' },
+                { name: 'MSB', value: 'MSB', logo: 'msb.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'VPBank', value: 'VPBank', logo: 'vpbank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'VPBank Mobile Banking' },
+                { name: 'SCB', value: 'SCB', logo: 'scb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'NGÂN HÀNG SÀI GÒN' },
+                { name: 'ABBANK', value: 'ABBANK', logo: 'abbank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'IVB', value: 'IVB', logo: 'ivb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'INDOSINA BANK' },
+                { name: 'NCB', value: 'NCB', logo: 'ncb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'NCB Smart' },
+                { name: 'SHB', value: 'SHB', logo: 'shb.png', hasImage: true, fallbackEmoji: '🏦', desc: 'MOBILE BANKING' },
+                { name: 'VIB', value: 'VIB', logo: 'vib.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'TPBank', value: 'TPBank', logo: 'tpbank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'QuickPay' },
+                { name: 'Viet Capital Bank', value: 'Viet Capital Bank', logo: 'viet-capital-bank.png', hasImage: true, fallbackEmoji: '🏦', desc: 'DIGI Bank' },
+                { name: 'VCBPAY', value: 'VCBPAY', logo: 'vcbpay.png', hasImage: true, fallbackEmoji: '💳', desc: '' },
+                { name: 'EXIMBANK', value: 'EXIMBANK', logo: 'eximbank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'NAM A BANK', value: 'NAM A BANK', logo: 'nam-a-bank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'BAC A BANK', value: 'BAC A BANK', logo: 'bac-a-bank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'MB', value: 'MB', logo: 'mb.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'OCB', value: 'OCB', logo: 'ocb.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'HDBank', value: 'HDBank', logo: 'hdbank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'WOORI BANK VIETNAM', value: 'WOORI BANK VIETNAM', logo: 'woori-bank-vietnam.png', hasImage: true, fallbackEmoji: '🏦', desc: '' },
+                { name: 'PVcomBank', value: 'PVcomBank', logo: 'pvcombank.png', hasImage: true, fallbackEmoji: '🏦', desc: '' }
+            ];
+
+            // Tạo danh sách ngân hàng
+            var bankListHtml = '';
+            banks.forEach(function(bank, index) {
+                bankListHtml += '<div class="bank-card" data-bank="' + bank.value + '" style="text-align: center; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.3s; background-color: #fff;">';
+                if (bank.hasImage) {
+                    var fallbackEmoji = bank.fallbackEmoji || '🏦';
+                    bankListHtml += '<img src="/Content/assets/img/banks/' + bank.logo + '" alt="' + bank.name + '" style="max-width: 60px; max-height: 40px; margin-bottom: 8px; object-fit: contain;" onerror="var img = this; img.style.display=\'none\'; var fallback = img.nextElementSibling; if (fallback) { fallback.style.display=\'block\'; fallback.innerHTML=\'' + fallbackEmoji + '\'; }" />';
+                    bankListHtml += '<div style="font-size: 32px; margin-bottom: 8px; display: none;">' + fallbackEmoji + '</div>';
+                } else {
+                    bankListHtml += '<div style="font-size: 32px; margin-bottom: 8px;">' + bank.logo + '</div>';
+                }
+                bankListHtml += '<div style="font-size: 13px; font-weight: bold; color: #333; margin-bottom: 4px;">' + bank.name + '</div>';
+                if (bank.desc) {
+                    bankListHtml += '<div style="font-size: 11px; color: #999;">' + bank.desc + '</div>';
+                }
+                bankListHtml += '<input type="radio" name="CheckPay" value="' + bank.value + '" style="display: none;" class="bank-radio">';
+                bankListHtml += '</div>';
+            });
+            $('#bankList').html(bankListHtml);
+
+            // Xử lý click vào ngân hàng
+            $(document).on('click', '.bank-card', function() {
+                var bankValue = $(this).data('bank');
+                // Bỏ chọn tất cả
+                $('.bank-card').css({
+                    'border-color': '#e0e0e0',
+                    'background-color': '#fff',
+                    'transform': 'scale(1)'
+                });
+                // Chọn ngân hàng này
+                $(this).css({
+                    'border-color': '#007bff',
+                    'background-color': '#e3f2fd',
+                    'transform': 'scale(1.02)'
+                });
+                // Bỏ chọn radio button "Chuyển khoản"
+                $('#paymentChuyenKhoan').prop('checked', false);
+                // Set radio button của ngân hàng
+                $(this).find('.bank-radio').prop('checked', true);
+                // Trigger change event
+                $('input[name="CheckPay"]:checked').trigger('change');
+            });
+
+            // Xử lý khi thay đổi phương thức thanh toán
+            $('input[name="CheckPay"]').change(function () {
+                var selectedPayment = $(this).val();
+                var chuyenKhoanSection = $('#chuyenKhoanSection');
+                
+                if (selectedPayment === 'Chuyển khoản') {
+                    chuyenKhoanSection.show();
+                    // Bỏ chọn tất cả ngân hàng
+                    $('.bank-card').css({
+                        'border-color': '#e0e0e0',
+                        'background-color': '#fff',
+                        'transform': 'scale(1)'
+                    });
+                    $('.bank-radio').prop('checked', false);
+                } else if (banks.some(b => b.value === selectedPayment)) {
+                    // User đã chọn ngân hàng cụ thể
+                    chuyenKhoanSection.show();
+                    // Highlight ngân hàng đã chọn
+                    $('.bank-card').css({
+                        'border-color': '#e0e0e0',
+                        'background-color': '#fff',
+                        'transform': 'scale(1)'
+                    });
+                    $('.bank-card[data-bank="' + selectedPayment + '"]').css({
+                        'border-color': '#007bff',
+                        'background-color': '#e3f2fd',
+                        'transform': 'scale(1.02)'
+                    });
+                } else {
+                    // COD được chọn
+                    chuyenKhoanSection.hide();
+                    // Bỏ chọn tất cả ngân hàng
+                    $('.bank-card').css({
+                        'border-color': '#e0e0e0',
+                        'background-color': '#fff',
+                        'transform': 'scale(1)'
+                    });
+                    $('.bank-radio').prop('checked', false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

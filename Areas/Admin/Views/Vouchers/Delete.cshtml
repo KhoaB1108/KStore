@@ -1,0 +1,93 @@
+@model KStore.Models.Voucher
+
+@{
+    ViewBag.Title = "Delete";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Xóa Voucher</h2>
+
+<h3>Bạn có chắc chắn muốn xóa voucher này?</h3>
+<div>
+    <h2 style="color:red">@ViewBag.ThongBao</h2>
+    <dl class="dl-horizontal">
+        <div class="card" style="margin-top: 75px;">
+            <div class="card-body">
+                <h4 class="card-title">Thông tin voucher sẽ bị xóa</h4>
+                <div class="table-responsive">
+                    <table class="product-info-table m-t-20">
+                        <tbody>
+                            <tr>
+                                <td>Mã voucher:</td>
+                                <td>
+                                    @Html.DisplayFor(model => model.codeVoucher)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tên voucher:</td>
+                                <td>
+                                    @Html.DisplayFor(model => model.nameVoucher)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Mô tả:</td>
+                                <td>
+                                    @Html.DisplayFor(model => model.description)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Loại giảm giá:</td>
+                                <td>
+                                    @if (Model.discountType == "Percentage")
+                                    {
+                                        <span>Phần trăm (%)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Số tiền cố định (VNĐ)</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Giá trị giảm:</td>
+                                <td>
+                                    @Html.DisplayFor(model => model.DiscountDisplay)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Ngày bắt đầu:</td>
+                                <td>
+                                    @string.Format("{0:dd-MM-yyyy HH:mm}", Model.startDate)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Ngày kết thúc:</td>
+                                <td>
+                                    @string.Format("{0:dd-MM-yyyy HH:mm}", Model.endDate)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Đã sử dụng:</td>
+                                <td>
+                                    @Html.DisplayFor(model => model.usedCount) lần
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </dl>
+
+    @using (Html.BeginForm("Delete", "Vouchers", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.idVoucher)
+
+        <div class="form-actions no-color">
+            <input type="submit" value="Delete" class="btn btn-danger btn-tone m-r-5" /> |
+            @Html.ActionLink("Back to List", "Index")
+        </div>
+    }
+</div>
+

@@ -1,0 +1,414 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="dbKStoreModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityType Name="Customer">
+    <Key>
+      <PropertyRef Name="idCustomer" />
+    </Key>
+    <Property Name="idCustomer" Type="Int32" Nullable="false" />
+    <Property Name="codeCustomer" Type="String" MaxLength="13" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="nameCustomer" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="userName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="passWord" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="birthDay" Type="DateTime" Nullable="false" Precision="0" />
+    <Property Name="email" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="address" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="phone" Type="String" MaxLength="15" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="credate" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Orders" Relationship="Self.FK_Order_Customer" FromRole="Customer" ToRole="Order" />
+    <NavigationProperty Name="VoucherUsages" Relationship="dbKStoreModel.FK_VoucherUsage_Customer" FromRole="Customer" ToRole="VoucherUsage" />
+    <NavigationProperty Name="Carts" Relationship="dbKStoreModel.FK_Cart_Customer" FromRole="Customer" ToRole="Cart" />
+  </EntityType>
+  <EntityType Name="Order">
+    <Key>
+      <PropertyRef Name="idOrder" />
+    </Key>
+    <Property Name="idOrder" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="codeOrder" Type="String" MaxLength="30" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="checkPay" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="deliveryStatus" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="orderDate" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="deliveryDate" Type="DateTime" Precision="3" />
+    <Property Name="idCustomer" Type="Int32" Nullable="false" />
+    <NavigationProperty Name="Customer" Relationship="Self.FK_Order_Customer" FromRole="Order" ToRole="Customer" />
+    <NavigationProperty Name="OrderDetails" Relationship="Self.FK_OrderDetail_Order" FromRole="Order" ToRole="OrderDetail" />
+    <Property Name="idVoucher" Type="Int32" />
+    <Property Name="discountAmount" Type="Decimal" Precision="18" Scale="2" />
+    <NavigationProperty Name="Voucher" Relationship="dbKStoreModel.FK_Order_Voucher" FromRole="Order" ToRole="Voucher" />
+    <NavigationProperty Name="VoucherUsages" Relationship="dbKStoreModel.FK_VoucherUsage_Order" FromRole="Order" ToRole="VoucherUsage" />
+  </EntityType>
+  <EntityType Name="OrderDetail">
+    <Key>
+      <PropertyRef Name="idOrder" />
+      <PropertyRef Name="idProduct_Size" />
+      <PropertyRef Name="idSize" />
+    </Key>
+    <Property Name="idOrder" Type="Int32" Nullable="false" />
+    <Property Name="quantity" Type="Int32" Nullable="false" />
+    <Property Name="price" Type="Decimal" Precision="9" Scale="2" Nullable="false" />
+    <Property Name="idProduct_Size" Type="Int32" Nullable="false" />
+    <Property Name="idSize" Type="Int32" Nullable="false" />
+    <Property Name="TotalPrice" Type="Decimal" Precision="9" Scale="2" Nullable="false" />
+    <NavigationProperty Name="Order" Relationship="Self.FK_OrderDetail_Order" FromRole="OrderDetail" ToRole="Order" />
+    <NavigationProperty Name="Product_Size" Relationship="Self.FK_OrderDetail_Product_Size" FromRole="OrderDetail" ToRole="Product_Size" />
+    <NavigationProperty Name="Size" Relationship="Self.FK_OrderDetail_Size" FromRole="OrderDetail" ToRole="Size" />
+  </EntityType>
+  <EntityType Name="Product">
+    <Key>
+      <PropertyRef Name="idProduct" />
+    </Key>
+    <Property Name="idProduct" Type="Int32" Nullable="false" />
+    <Property Name="codeProduct" Type="String" MaxLength="13" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="nameProduct" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="describe" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="thumb" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="stock" Type="Boolean" Nullable="false" />
+    <Property Name="price" Type="Double" Nullable="false" />
+    <Property Name="idProductCategory" Type="Int32" Nullable="false" />
+    <Property Name="updateDay" Type="DateTime" Nullable="false" Precision="0" />
+    <NavigationProperty Name="ProductCategory" Relationship="Self.FK_Product_ProductCategory" FromRole="Product" ToRole="ProductCategory" />
+    <NavigationProperty Name="Product_Size" Relationship="Self.FK_Product_Size_Product" FromRole="Product" ToRole="Product_Size" />
+    <NavigationProperty Name="Vouchers" Relationship="dbKStoreModel.Product_Voucher" FromRole="Product" ToRole="Voucher" />
+    <NavigationProperty Name="Carts" Relationship="dbKStoreModel.FK_Cart_Product" FromRole="Product" ToRole="Cart" />
+  </EntityType>
+  <EntityType Name="Product_Size">
+    <Key>
+      <PropertyRef Name="idProduct_Size" />
+    </Key>
+    <Property Name="idProduct_Size" Type="Int32" Nullable="false" />
+    <Property Name="idProduct" Type="Int32" Nullable="false" />
+    <Property Name="idSize" Type="Int32" Nullable="false" />
+    <Property Name="quantity" Type="Int32" Nullable="false" />
+    <NavigationProperty Name="OrderDetails" Relationship="Self.FK_OrderDetail_Product_Size" FromRole="Product_Size" ToRole="OrderDetail" />
+    <NavigationProperty Name="Product" Relationship="Self.FK_Product_Size_Product" FromRole="Product_Size" ToRole="Product" />
+    <NavigationProperty Name="Size" Relationship="Self.FK_Product_Size_Size" FromRole="Product_Size" ToRole="Size" />
+  </EntityType>
+  <EntityType Name="ProductCategory">
+    <Key>
+      <PropertyRef Name="idProductCategory" />
+    </Key>
+    <Property Name="idProductCategory" Type="Int32" Nullable="false" />
+    <Property Name="codeProductCategory" Type="String" MaxLength="13" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="nameProductCategory" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <NavigationProperty Name="Products" Relationship="Self.FK_Product_ProductCategory" FromRole="ProductCategory" ToRole="Product" />
+  </EntityType>
+  <EntityType Name="Size">
+    <Key>
+      <PropertyRef Name="idSize" />
+    </Key>
+    <Property Name="idSize" Type="Int32" Nullable="false" />
+    <Property Name="nameSize" Type="String" MaxLength="10" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="status" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <NavigationProperty Name="OrderDetails" Relationship="Self.FK_OrderDetail_Size" FromRole="Size" ToRole="OrderDetail" />
+    <NavigationProperty Name="Product_Size" Relationship="Self.FK_Product_Size_Size" FromRole="Size" ToRole="Product_Size" />
+    <NavigationProperty Name="Carts" Relationship="dbKStoreModel.FK_Cart_Size" FromRole="Size" ToRole="Cart" />
+  </EntityType>
+  <EntityType Name="UserAdmin">
+    <Key>
+      <PropertyRef Name="idAdmin" />
+    </Key>
+    <Property Name="idAdmin" Type="Int32" Nullable="false" />
+    <Property Name="codeAdmin" Type="String" MaxLength="13" FixedLength="true" Unicode="false" Nullable="false" />
+    <Property Name="nameAdmin" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="phone" Type="String" MaxLength="15" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="userName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="passWord" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="access" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+  </EntityType>
+  <Association Name="FK_Order_Customer">
+    <End Role="Customer" Type="Self.Customer" Multiplicity="1" />
+    <End Role="Order" Type="Self.Order" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Customer">
+        <PropertyRef Name="idCustomer" />
+      </Principal>
+      <Dependent Role="Order">
+        <PropertyRef Name="idCustomer" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_OrderDetail_Order">
+    <End Role="Order" Type="Self.Order" Multiplicity="1" />
+    <End Role="OrderDetail" Type="Self.OrderDetail" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Order">
+        <PropertyRef Name="idOrder" />
+      </Principal>
+      <Dependent Role="OrderDetail">
+        <PropertyRef Name="idOrder" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_OrderDetail_Product_Size">
+    <End Role="Product_Size" Type="Self.Product_Size" Multiplicity="1" />
+    <End Role="OrderDetail" Type="Self.OrderDetail" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Product_Size">
+        <PropertyRef Name="idProduct_Size" />
+      </Principal>
+      <Dependent Role="OrderDetail">
+        <PropertyRef Name="idProduct_Size" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_OrderDetail_Size">
+    <End Role="Size" Type="Self.Size" Multiplicity="1" />
+    <End Role="OrderDetail" Type="Self.OrderDetail" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Size">
+        <PropertyRef Name="idSize" />
+      </Principal>
+      <Dependent Role="OrderDetail">
+        <PropertyRef Name="idSize" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Product_ProductCategory">
+    <End Role="ProductCategory" Type="Self.ProductCategory" Multiplicity="1" />
+    <End Role="Product" Type="Self.Product" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ProductCategory">
+        <PropertyRef Name="idProductCategory" />
+      </Principal>
+      <Dependent Role="Product">
+        <PropertyRef Name="idProductCategory" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Product_Size_Product">
+    <End Role="Product" Type="Self.Product" Multiplicity="1" />
+    <End Role="Product_Size" Type="Self.Product_Size" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Product">
+        <PropertyRef Name="idProduct" />
+      </Principal>
+      <Dependent Role="Product_Size">
+        <PropertyRef Name="idProduct" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Product_Size_Size">
+    <End Role="Size" Type="Self.Size" Multiplicity="1" />
+    <End Role="Product_Size" Type="Self.Product_Size" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Size">
+        <PropertyRef Name="idSize" />
+      </Principal>
+      <Dependent Role="Product_Size">
+        <PropertyRef Name="idSize" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="dbKStoreEntities" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="Customers" EntityType="Self.Customer" />
+    <EntitySet Name="Orders" EntityType="Self.Order" />
+    <EntitySet Name="OrderDetails" EntityType="Self.OrderDetail" />
+    <EntitySet Name="Products" EntityType="Self.Product" />
+    <EntitySet Name="Product_Size" EntityType="Self.Product_Size" />
+    <EntitySet Name="ProductCategories" EntityType="Self.ProductCategory" />
+    <EntitySet Name="Sizes" EntityType="Self.Size" />
+    <EntitySet Name="UserAdmins" EntityType="Self.UserAdmin" />
+    <AssociationSet Name="FK_Order_Customer" Association="Self.FK_Order_Customer">
+      <End Role="Customer" EntitySet="Customers" />
+      <End Role="Order" EntitySet="Orders" />
+    </AssociationSet>
+    <AssociationSet Name="FK_OrderDetail_Order" Association="Self.FK_OrderDetail_Order">
+      <End Role="Order" EntitySet="Orders" />
+      <End Role="OrderDetail" EntitySet="OrderDetails" />
+    </AssociationSet>
+    <AssociationSet Name="FK_OrderDetail_Product_Size" Association="Self.FK_OrderDetail_Product_Size">
+      <End Role="Product_Size" EntitySet="Product_Size" />
+      <End Role="OrderDetail" EntitySet="OrderDetails" />
+    </AssociationSet>
+    <AssociationSet Name="FK_OrderDetail_Size" Association="Self.FK_OrderDetail_Size">
+      <End Role="Size" EntitySet="Sizes" />
+      <End Role="OrderDetail" EntitySet="OrderDetails" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Product_ProductCategory" Association="Self.FK_Product_ProductCategory">
+      <End Role="ProductCategory" EntitySet="ProductCategories" />
+      <End Role="Product" EntitySet="Products" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Product_Size_Product" Association="Self.FK_Product_Size_Product">
+      <End Role="Product" EntitySet="Products" />
+      <End Role="Product_Size" EntitySet="Product_Size" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Product_Size_Size" Association="Self.FK_Product_Size_Size">
+      <End Role="Size" EntitySet="Sizes" />
+      <End Role="Product_Size" EntitySet="Product_Size" />
+    </AssociationSet>
+    <EntitySet Name="Vouchers" EntityType="dbKStoreModel.Voucher" />
+    <EntitySet Name="VoucherUsages" EntityType="dbKStoreModel.VoucherUsage" />
+    <AssociationSet Name="FK_VoucherUsage_Customer" Association="dbKStoreModel.FK_VoucherUsage_Customer">
+      <End Role="Customer" EntitySet="Customers" />
+      <End Role="VoucherUsage" EntitySet="VoucherUsages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Order_Voucher" Association="dbKStoreModel.FK_Order_Voucher">
+      <End Role="Voucher" EntitySet="Vouchers" />
+      <End Role="Order" EntitySet="Orders" />
+    </AssociationSet>
+    <AssociationSet Name="FK_VoucherUsage_Order" Association="dbKStoreModel.FK_VoucherUsage_Order">
+      <End Role="Order" EntitySet="Orders" />
+      <End Role="VoucherUsage" EntitySet="VoucherUsages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_VoucherUsage_Voucher" Association="dbKStoreModel.FK_VoucherUsage_Voucher">
+      <End Role="Voucher" EntitySet="Vouchers" />
+      <End Role="VoucherUsage" EntitySet="VoucherUsages" />
+    </AssociationSet>
+    <AssociationSet Name="Product_Voucher" Association="dbKStoreModel.Product_Voucher">
+      <End Role="Product" EntitySet="Products" />
+      <End Role="Voucher" EntitySet="Vouchers" />
+    </AssociationSet>
+    <EntitySet Name="Carts" EntityType="dbKStoreModel.Cart" />
+    <AssociationSet Name="FK_Cart_Customer" Association="dbKStoreModel.FK_Cart_Customer">
+      <End Role="Customer" EntitySet="Customers" />
+      <End Role="Cart" EntitySet="Carts" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Cart_Product" Association="dbKStoreModel.FK_Cart_Product">
+      <End Role="Product" EntitySet="Products" />
+      <End Role="Cart" EntitySet="Carts" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Cart_Size" Association="dbKStoreModel.FK_Cart_Size">
+      <End Role="Size" EntitySet="Sizes" />
+      <End Role="Cart" EntitySet="Carts" />
+    </AssociationSet>
+  </EntityContainer>
+  <EntityType Name="Voucher">
+    <Key>
+      <PropertyRef Name="idVoucher" />
+    </Key>
+    <Property Name="idVoucher" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="codeVoucher" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="nameVoucher" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="description" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="discountType" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="discountValue" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+    <Property Name="maxDiscountAmount" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="minOrderAmount" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="startDate" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="endDate" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="usageLimit" Type="Int32" />
+    <Property Name="usedCount" Type="Int32" Nullable="false" />
+    <Property Name="isActive" Type="Boolean" Nullable="false" />
+    <Property Name="applyToAllProducts" Type="Boolean" Nullable="false" />
+    <Property Name="createdDate" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Orders" Relationship="dbKStoreModel.FK_Order_Voucher" FromRole="Voucher" ToRole="Order" />
+    <NavigationProperty Name="VoucherUsages" Relationship="dbKStoreModel.FK_VoucherUsage_Voucher" FromRole="Voucher" ToRole="VoucherUsage" />
+    <NavigationProperty Name="Products" Relationship="dbKStoreModel.Product_Voucher" FromRole="Voucher" ToRole="Product" />
+  </EntityType>
+  <EntityType Name="VoucherUsage">
+    <Key>
+      <PropertyRef Name="idVoucherUsage" />
+    </Key>
+    <Property Name="idVoucherUsage" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="idVoucher" Type="Int32" Nullable="false" />
+    <Property Name="idOrder" Type="Int32" Nullable="false" />
+    <Property Name="idCustomer" Type="Int32" Nullable="false" />
+    <Property Name="discountAmount" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+    <Property Name="usedDate" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Customer" Relationship="dbKStoreModel.FK_VoucherUsage_Customer" FromRole="VoucherUsage" ToRole="Customer" />
+    <NavigationProperty Name="Order" Relationship="dbKStoreModel.FK_VoucherUsage_Order" FromRole="VoucherUsage" ToRole="Order" />
+    <NavigationProperty Name="Voucher" Relationship="dbKStoreModel.FK_VoucherUsage_Voucher" FromRole="VoucherUsage" ToRole="Voucher" />
+  </EntityType>
+  <Association Name="FK_VoucherUsage_Customer">
+    <End Type="dbKStoreModel.Customer" Role="Customer" Multiplicity="1" />
+    <End Type="dbKStoreModel.VoucherUsage" Role="VoucherUsage" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Customer">
+        <PropertyRef Name="idCustomer" />
+      </Principal>
+      <Dependent Role="VoucherUsage">
+        <PropertyRef Name="idCustomer" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Order_Voucher">
+    <End Type="dbKStoreModel.Voucher" Role="Voucher" Multiplicity="0..1" />
+    <End Type="dbKStoreModel.Order" Role="Order" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Voucher">
+        <PropertyRef Name="idVoucher" />
+      </Principal>
+      <Dependent Role="Order">
+        <PropertyRef Name="idVoucher" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_VoucherUsage_Order">
+    <End Type="dbKStoreModel.Order" Role="Order" Multiplicity="1" />
+    <End Type="dbKStoreModel.VoucherUsage" Role="VoucherUsage" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Order">
+        <PropertyRef Name="idOrder" />
+      </Principal>
+      <Dependent Role="VoucherUsage">
+        <PropertyRef Name="idOrder" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_VoucherUsage_Voucher">
+    <End Type="dbKStoreModel.Voucher" Role="Voucher" Multiplicity="1" />
+    <End Type="dbKStoreModel.VoucherUsage" Role="VoucherUsage" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Voucher">
+        <PropertyRef Name="idVoucher" />
+      </Principal>
+      <Dependent Role="VoucherUsage">
+        <PropertyRef Name="idVoucher" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="Product_Voucher">
+    <End Type="dbKStoreModel.Product" Role="Product" Multiplicity="*" />
+    <End Type="dbKStoreModel.Voucher" Role="Voucher" Multiplicity="*" />
+  </Association>
+  <EntityType Name="Cart">
+    <Key>
+      <PropertyRef Name="idCart" />
+    </Key>
+    <Property Name="idCart" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="idCustomer" Type="Int32" Nullable="false" />
+    <Property Name="idProduct" Type="Int32" Nullable="false" />
+    <Property Name="idSize" Type="Int32" Nullable="false" />
+    <Property Name="quantity" Type="Int32" Nullable="false" />
+    <Property Name="createdDate" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="updatedDate" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="Customer" Relationship="dbKStoreModel.FK_Cart_Customer" FromRole="Cart" ToRole="Customer" />
+    <NavigationProperty Name="Product" Relationship="dbKStoreModel.FK_Cart_Product" FromRole="Cart" ToRole="Product" />
+    <NavigationProperty Name="Size" Relationship="dbKStoreModel.FK_Cart_Size" FromRole="Cart" ToRole="Size" />
+  </EntityType>
+  <Association Name="FK_Cart_Customer">
+    <End Type="dbKStoreModel.Customer" Role="Customer" Multiplicity="1" />
+    <End Type="dbKStoreModel.Cart" Role="Cart" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Customer">
+        <PropertyRef Name="idCustomer" />
+      </Principal>
+      <Dependent Role="Cart">
+        <PropertyRef Name="idCustomer" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Cart_Product">
+    <End Type="dbKStoreModel.Product" Role="Product" Multiplicity="1" />
+    <End Type="dbKStoreModel.Cart" Role="Cart" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Product">
+        <PropertyRef Name="idProduct" />
+      </Principal>
+      <Dependent Role="Cart">
+        <PropertyRef Name="idProduct" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Cart_Size">
+    <End Type="dbKStoreModel.Size" Role="Size" Multiplicity="1" />
+    <End Type="dbKStoreModel.Cart" Role="Cart" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Size">
+        <PropertyRef Name="idSize" />
+      </Principal>
+      <Dependent Role="Cart">
+        <PropertyRef Name="idSize" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+</Schema>

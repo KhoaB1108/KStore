@@ -1,0 +1,251 @@
+@{
+    Response.ContentType = "text/html; charset=utf-8";
+    Response.ContentEncoding = System.Text.Encoding.UTF8;
+    Response.Charset = "utf-8";
+    ViewBag.Title = "Thống kê doanh thu";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="main-content">
+    <div class="page-header no-gutters has-tab">
+        <div class="d-md-flex m-b-15 align-items-center justify-content-between">
+            <div class="m-b-15">
+                <h2 class="m-b-0">
+                    <i class="anticon anticon-bar-chart"></i> Thống kê doanh thu
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <!-- Filter Form -->
+    <div class="card">
+        <div class="card-body">
+            <form method="get" action="@Url.Action("Index", "ThongKe")" id="thongKeFilterForm">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="fromDate">Từ ngày:</label>
+                            <input type="date" name="fromDate" id="fromDate" value="@ViewBag.FromDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="toDate">Đến ngày:</label>
+                            <input type="date" name="toDate" id="toDate" value="@ViewBag.ToDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="anticon anticon-search"></i> Lọc
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row m-t-15">
+        <div class="col-md-4 col-lg-4">
+            <div class="card">
+                <div class="card-body" style="background-color: #28a745; color: white;">
+                    <div class="media align-items-center">
+                        <div class="avatar avatar-icon avatar-lg" style="background-color: rgba(255,255,255,0.2);">
+                            <i class="anticon anticon-dollar" style="color: white;"></i>
+                        </div>
+                        <div class="m-l-15">
+                            <h2 class="m-b-0" style="color: white;">@string.Format("{0:#,0} VNĐ", ViewBag.TotalRevenue ?? 0)</h2>
+                            <p class="m-b-0" style="color: rgba(255,255,255,0.9);">Tổng doanh thu</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-4">
+            <div class="card">
+                <div class="card-body" style="background-color: #17a2b8; color: white;">
+                    <div class="media align-items-center">
+                        <div class="avatar avatar-icon avatar-lg" style="background-color: rgba(255,255,255,0.2);">
+                            <i class="anticon anticon-shopping-cart" style="color: white;"></i>
+                        </div>
+                        <div class="m-l-15">
+                            <h2 class="m-b-0" style="color: white;">@(ViewBag.TotalOrders ?? 0)</h2>
+                            <p class="m-b-0" style="color: rgba(255,255,255,0.9);">Tổng đơn hàng</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-4">
+            <div class="card">
+                <div class="card-body" style="background-color: #ffc107; color: #212529;">
+                    <div class="media align-items-center">
+                        <div class="avatar avatar-icon avatar-lg" style="background-color: rgba(0,0,0,0.1);">
+                            <i class="anticon anticon-appstore" style="color: #212529;"></i>
+                        </div>
+                        <div class="m-l-15">
+                            <h2 class="m-b-0" style="color: #212529;">@(ViewBag.TotalProducts ?? 0)</h2>
+                            <p class="m-b-0" style="color: rgba(0,0,0,0.7);">Tổng sản phẩm bán ra</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="m-t-20" />
+
+    <!-- Chart -->
+    <div class="card m-t-15">
+        <div class="card-header">
+            <h4 class="card-title">
+                <i class="anticon anticon-line-chart"></i> Biểu đồ doanh thu theo ngày
+            </h4>
+        </div>
+        <div class="card-body">
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Wait for all resources to be loaded including Chart.js
+    window.addEventListener('load', function() {
+        // Ensure Chart.js is loaded
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js is not loaded');
+            return;
+        }
+
+        loadRevenueChart();
+
+        function loadRevenueChart() {
+            var fromDate = $('#fromDate').val();
+            var toDate = $('#toDate').val();
+
+            $.ajax({
+                url: '@Url.Action("GetChartData", "ThongKe")',
+                type: 'GET',
+                data: {
+                    fromDate: fromDate,
+                    toDate: toDate
+                },
+                success: function (response) {
+                    if (response.success) {
+                        var ctx = document.getElementById('revenueChart').getContext('2d');
+                        
+                        // Destroy existing chart if exists
+                        if (window.revenueChartInstance) {
+                            window.revenueChartInstance.destroy();
+                        }
+
+                        // Format labels to display date in Vietnamese format
+                        var formattedLabels = response.labels.map(function(label) {
+                            var date = new Date(label + 'T00:00:00');
+                            var day = date.getDate();
+                            var month = date.getMonth() + 1;
+                            return day + '/' + month;
+                        });
+
+                        window.revenueChartInstance = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: formattedLabels,
+                                datasets: [{
+                                    label: 'Doanh thu (VNĐ)',
+                                    data: response.data,
+                                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                                    borderColor: 'rgba(75, 192, 192, 1)',
+                                    borderWidth: 2,
+                                    pointBackgroundColor: 'rgba(75, 192, 192, 1)',
+                                    pointBorderColor: '#fff',
+                                    pointHoverBackgroundColor: '#fff',
+                                    pointHoverBorderColor: 'rgba(75, 192, 192, 1)',
+                                    tension: 0.3,
+                                    fill: true
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: true,
+                                scales: {
+                                    yAxes: [{
+                                        ticks: {
+                                            beginAtZero: true,
+                                            callback: function(value, index, values) {
+                                                return value.toLocaleString('vi-VN') + ' VNĐ';
+                                            }
+                                        },
+                                        scaleLabel: {
+                                            display: true,
+                                            labelString: 'Doanh thu (VNĐ)'
+                                        }
+                                    }],
+                                    xAxes: [{
+                                        scaleLabel: {
+                                            display: true,
+                                            labelString: 'Ngày'
+                                        }
+                                    }]
+                                },
+                                tooltips: {
+                                    callbacks: {
+                                        label: function(tooltipItem, data) {
+                                            var value = tooltipItem.yLabel;
+                                            return 'Doanh thu: ' + value.toLocaleString('vi-VN') + ' VNĐ';
+                                        }
+                                    }
+                                },
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            }
+                        });
+                    } else {
+                        console.error('Error loading chart data:', response.message);
+                        alert('Có lỗi xảy ra khi tải dữ liệu biểu đồ: ' + response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('AJAX Error:', error);
+                    alert('Có lỗi xảy ra khi tải dữ liệu biểu đồ');
+                }
+            });
+        }
+    });
+
+    // Form validation - runs when DOM is ready
+    $(document).ready(function() {
+        $('#thongKeFilterForm').on('submit', function (e) {
+            var fromDate = $('#fromDate').val();
+            var toDate = $('#toDate').val();
+
+            // Validate dates
+            if (new Date(fromDate) > new Date(toDate)) {
+                e.preventDefault();
+                alert('Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc');
+                return false;
+            }
+
+            // Form will submit normally to reload page with new data
+        });
+    });
+</script>
+

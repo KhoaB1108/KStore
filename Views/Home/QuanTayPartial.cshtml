@@ -1,0 +1,33 @@
+﻿@model IEnumerable<KStore.Models.Product>
+@{
+    Layout = null;
+}
+@foreach (var item in Model)
+{
+    string thumbImage = "";
+    if (!string.IsNullOrEmpty(item.thumb))
+    {
+        var thumbArray = item.thumb.Split(',');
+        if (thumbArray.Length > 0 && !string.IsNullOrEmpty(thumbArray[0]))
+        {
+            thumbImage = thumbArray[0].Trim();
+        }
+    }
+    <a href="#" class="latest-product__item">
+        <div class="latest-product__item__pic">
+            <img src="~/Areas/Admin/Images/Product_Images/@thumbImage" alt="">
+        </div>
+        <div class="latest-product__item__text">
+            @if (item.nameProduct.Length < 50)
+            {
+                <h6>@item.nameProduct</h6>
+            }
+            else
+            {
+                <h6>@item.nameProduct.Substring(0, 50) ...</h6>
+            }
+
+            <span>@string.Format("{0:#,0} VNĐ", item.price)</span>
+        </div>
+    </a>
+}

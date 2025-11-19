@@ -1,0 +1,131 @@
+@model KStore.Models.Voucher
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Sửa Voucher</h2>
+
+@using (Html.BeginForm("Edit", "Vouchers", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <div class="card" style="margin-top: 37px">
+        <div class="card-body">
+            <h4>Sửa voucher</h4>
+            <h2 style="color:red">@ViewBag.ThongBao</h2>
+            <div class="m-t-15">
+                <form id="form-validation">
+                    @Html.HiddenFor(model => model.idVoucher)
+                    @Html.HiddenFor(model => model.createdDate)
+                    @Html.HiddenFor(model => model.usedCount)
+                    
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Mã Voucher*</label>
+                        <div class="col-md-5">
+                            <input type="text" class="form-control" name="codeVoucher" value="@Model.codeVoucher" required>
+                            @Html.ValidationMessageFor(m => m.codeVoucher, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Tên Voucher*</label>
+                        <div class="col-md-5">
+                            <input type="text" class="form-control" name="nameVoucher" value="@Model.nameVoucher" required>
+                            @Html.ValidationMessageFor(m => m.nameVoucher, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Mô tả</label>
+                        <div class="col-md-5">
+                            <textarea class="form-control" name="description" rows="3">@Model.description</textarea>
+                            @Html.ValidationMessageFor(m => m.description, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Loại giảm giá*</label>
+                        <div class="col-md-5">
+                            <select class="form-control" name="discountType" required>
+                                <option value="">-- Chọn loại giảm giá --</option>
+                                <option value="Percentage" @(Model.discountType == "Percentage" ? "selected" : "")>Phần trăm (%)</option>
+                                <option value="FixedAmount" @(Model.discountType == "FixedAmount" ? "selected" : "")>Số tiền cố định (VNĐ)</option>
+                            </select>
+                            @Html.ValidationMessageFor(m => m.discountType, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Giá trị giảm*</label>
+                        <div class="col-md-5">
+                            <input type="number" class="form-control" name="discountValue" step="0.01" min="0" value="@Model.discountValue" required>
+                            @Html.ValidationMessageFor(m => m.discountValue, "", new { @class = "text-danger" })
+                            <small class="form-text text-muted">Nhập số phần trăm (nếu loại là %) hoặc số tiền (nếu loại là VNĐ)</small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Giảm tối đa</label>
+                        <div class="col-md-5">
+                            <input type="number" class="form-control" name="maxDiscountAmount" step="0.01" min="0" value="@(Model.maxDiscountAmount.HasValue ? Model.maxDiscountAmount.Value.ToString() : "")">
+                            @Html.ValidationMessageFor(m => m.maxDiscountAmount, "", new { @class = "text-danger" })
+                            <small class="form-text text-muted">Áp dụng cho loại giảm giá phần trăm (VNĐ)</small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Giá trị đơn hàng tối thiểu</label>
+                        <div class="col-md-5">
+                            <input type="number" class="form-control" name="minOrderAmount" step="0.01" min="0" value="@(Model.minOrderAmount.HasValue ? Model.minOrderAmount.Value.ToString() : "")">
+                            @Html.ValidationMessageFor(m => m.minOrderAmount, "", new { @class = "text-danger" })
+                            <small class="form-text text-muted">Đơn hàng phải đạt giá trị tối thiểu này để sử dụng voucher (VNĐ)</small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Ngày bắt đầu*</label>
+                        <div class="col-md-5">
+                            <input type="datetime-local" class="form-control" name="startDate" value="@Model.startDate.ToString("yyyy-MM-ddTHH:mm")" required>
+                            @Html.ValidationMessageFor(m => m.startDate, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Ngày kết thúc*</label>
+                        <div class="col-md-5">
+                            <input type="datetime-local" class="form-control" name="endDate" value="@Model.endDate.ToString("yyyy-MM-ddTHH:mm")" required>
+                            @Html.ValidationMessageFor(m => m.endDate, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Giới hạn sử dụng</label>
+                        <div class="col-md-5">
+                            <input type="number" class="form-control" name="usageLimit" min="1" value="@(Model.usageLimit.HasValue ? Model.usageLimit.Value.ToString() : "")">
+                            @Html.ValidationMessageFor(m => m.usageLimit, "", new { @class = "text-danger" })
+                            <small class="form-text text-muted">Để trống nếu không giới hạn</small>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Kích hoạt:</label>
+                        <div class="form-group d-flex align-items-center">
+                            <div class="switch m-r-10">
+                                <input type="checkbox" id="switch-isActive" name="isActive" value="true" @(Model.isActive ? "checked" : "")>
+                                <label for="switch-isActive"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label control-label">Áp dụng cho tất cả sản phẩm:</label>
+                        <div class="form-group d-flex align-items-center">
+                            <div class="switch m-r-10">
+                                <input type="checkbox" id="switch-applyToAll" name="applyToAllProducts" value="true" @(Model.applyToAllProducts ? "checked" : "")>
+                                <label for="switch-applyToAll"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group text-left">
+                        <button class="btn btn-success btn-tone m-r-5">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div>
+            @Html.ActionLink("Quay về danh sách voucher", "Index")
+        </div>
+    </div>
+}
+

@@ -1,0 +1,529 @@
+﻿.container1 {
+    margin: 50px auto;
+    padding: 20px;
+    width: 100%;
+    max-width: 1000px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+/* Phương thức thanh toán - dài ra gần với khung hơn */
+.container1 > div[style*="background-color: #f8f9fa"],
+.container1 > div[style*="background-color:#f8f9fa"] {
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+    padding-left: 25px !important;
+    padding-right: 25px !important;
+    width: calc(100% + 20px) !important;
+    box-sizing: border-box !important;
+}
+
+h1 {
+    color: #333;
+}
+
+/* Timeline Container - Flexbox với justify-center và gap - dài ra hơn nữa và căn giữa đẹp */
+.progress-steps {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 120px;
+    position: relative;
+    margin: 20px auto;
+    padding: 20px 0 50px 0;
+    overflow: visible;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Step Items */
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+    flex: 0 0 auto;
+}
+
+/* Vòng tròn icon: 50-60px, viền mỏng màu xanh lá, nền trắng - rõ ràng hơn */
+.step-icon-wrapper {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #28a745;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    position: relative;
+    z-index: 3;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Icon bên trong vòng tròn - sắc nét, rõ ràng hơn */
+.step-icon {
+    font-size: 26px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Label: font Roboto, 14px, màu xanh đậm, căn giữa, ngắn gọn - rõ ràng hơn */
+.step-label {
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 8px;
+    color: #28a745;
+    text-align: center;
+    line-height: 1.5;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 120px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    display: block;
+    white-space: normal;
+    letter-spacing: 0.3px;
+}
+
+/* Completed step: màu xanh đậm - tô màu xanh trong ô - rõ ràng hơn */
+.step.completed .step-icon-wrapper {
+    border-color: #28a745;
+    background: #28a745;
+    border-width: 2px;
+    box-shadow: 0 2px 6px rgba(40, 167, 69, 0.3);
+}
+
+.step.completed .step-icon {
+    color: #fff;
+}
+
+.step.completed .step-label {
+    color: #28a745;
+    font-weight: 500;
+}
+
+/* In-progress step: màu vàng - tô màu vàng trong ô - rõ ràng hơn */
+.step.in-progress .step-icon-wrapper {
+    border-color: #ffc107;
+    background: #ffc107;
+    border-width: 2px;
+    box-shadow: 0 2px 6px rgba(255, 193, 7, 0.3);
+}
+
+.step.in-progress .step-icon {
+    color: #fff;
+}
+
+.step.in-progress .step-label {
+    color: #ffc107;
+    font-weight: 500;
+}
+
+/* Pending step: màu xám nhạt - rõ ràng hơn */
+.step:not(.completed):not(.in-progress) .step-icon-wrapper {
+    border-color: #cccccc;
+    background: #fff;
+    border-width: 2px;
+}
+
+.step:not(.completed):not(.in-progress) .step-icon {
+    color: #cccccc;
+}
+
+.step:not(.completed):not(.in-progress) .step-label {
+    color: #cccccc;
+}
+
+/* Đường line mảnh (~2px) giữa các vòng tròn - kéo dài vừa đủ, rõ ràng hơn */
+.step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 30px; /* Căn giữa với icon (60px/2 = 30px) */
+    left: calc(50% + 30px); /* Bắt đầu từ sau icon */
+    width: calc(100% - 60px + 120px); /* Kéo dài qua gap đến trước icon tiếp theo */
+    height: 2.5px;
+    background: #cccccc;
+    z-index: 1;
+    border-radius: 2px;
+}
+
+/* Đường line màu xanh đậm khi step đã completed */
+.step.completed::after {
+    background: #28a745;
+}
+
+/* Đường line màu vàng khi step đang in-progress */
+.step.in-progress::after {
+    background: #ffc107;
+}
+
+/* Đường line màu xám khi step chưa completed và không in-progress */
+.step:not(.completed):not(.in-progress)::after {
+    background: #cccccc;
+}
+
+/* Icon mũi tên tròn (20-24px) ở giữa đường line - icon mũi tên nhỏ bên trong, rõ ràng hơn */
+.step:not(:last-child)::before {
+    content: '→';
+    position: absolute;
+    top: 19.25px; /* Căn giữa với đường kẻ: line top = 30px, line center = 30px + 1.25px = 31.25px, arrow center = 19.25px + 12px = 31.25px (thẳng hàng với line) */
+    left: calc(100% + 60px); /* Căn giữa trong gap (gap = 120px, middle = 60px) */
+    font-size: 14px;
+    line-height: 1;
+    z-index: 2;
+    color: #cccccc;
+    font-weight: 700;
+    background: white;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid #cccccc;
+    box-sizing: border-box;
+    transform: translateX(-50%);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Mũi tên màu xanh đậm khi step đã completed - rõ ràng hơn */
+.step.completed::before {
+    color: #28a745;
+    border-color: #28a745;
+    box-shadow: 0 1px 3px rgba(40, 167, 69, 0.2);
+}
+
+/* Mũi tên màu vàng khi step đang in-progress - rõ ràng hơn */
+.step.in-progress::before {
+    color: #ffc107;
+    border-color: #ffc107;
+    box-shadow: 0 1px 3px rgba(255, 193, 7, 0.2);
+}
+
+/* Mũi tên màu xám khi step chưa completed và không in-progress */
+.step:not(.completed):not(.in-progress)::before {
+    color: #cccccc;
+    border-color: #cccccc;
+}
+
+/* Responsive cho mobile */
+@media (max-width: 768px) {
+    .container1 {
+        margin: 20px auto;
+        padding: 20px;
+        max-width: 95%;
+    }
+
+    .progress-steps {
+        gap: 15px;
+        padding: 15px 5px 50px 5px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: calc(100% - 10px);
+    }
+
+    .step {
+        min-width: 80px;
+        flex: 0 0 auto;
+    }
+
+    .step-icon-wrapper {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 8px;
+        border-width: 2px;
+    }
+
+    .step-icon {
+        font-size: 22px;
+    }
+
+    .step-label {
+        font-size: 13px;
+        margin-top: 6px;
+        max-width: 90px;
+        padding: 0 3px;
+        font-weight: 600;
+    }
+
+    /* Điều chỉnh đường line cho mobile */
+    .step:not(:last-child)::after {
+        top: 26px; /* Căn giữa với icon (52px/2 = 26px) */
+        left: calc(50% + 26px);
+        width: calc(100% - 52px + 15px); /* Tính cả gap nhỏ hơn */
+        height: 2.5px;
+    }
+
+    /* Điều chỉnh mũi tên cho mobile - ngang với đường line */
+    .step:not(:last-child)::before {
+        top: 17.25px; /* Căn giữa với đường kẻ: line top = 26px, line center = 26px + 1.25px = 27.25px, arrow center = 17.25px + 10px = 27.25px (thẳng hàng với line) */
+        left: calc(100% + 7.5px); /* Căn giữa trong gap (gap = 15px, middle = 7.5px) */
+        width: 20px;
+        height: 20px;
+        font-size: 12px;
+        border-width: 2px;
+        transform: translateX(-50%);
+    }
+}
+
+/* Modal Hủy Đơn Hàng */
+.cancel-order-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+}
+
+.cancel-order-modal.show {
+    display: block;
+}
+
+.cancel-order-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1001;
+    animation: fadeIn 0.3s ease;
+}
+
+.cancel-order-modal-content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    z-index: 1002;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideDown 0.3s ease;
+}
+
+.cancel-order-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.cancel-order-modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+}
+
+.cancel-order-modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.3s ease;
+}
+
+.cancel-order-modal-close:hover {
+    color: #333;
+}
+
+.cancel-order-modal-body {
+    padding: 20px;
+}
+
+.cancel-order-modal-body p {
+    margin: 0 0 15px 0;
+    font-size: 14px;
+    color: #666;
+}
+
+.cancel-reason-option {
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.cancel-reason-option:hover {
+    background-color: #f8f9fa;
+    border-color: #28a745;
+}
+
+.cancel-reason-option input[type="radio"] {
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.cancel-reason-option label {
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+    margin: 0;
+    user-select: none;
+}
+
+.cancel-reason-option input[type="radio"]:checked + label {
+    color: #28a745;
+    font-weight: 500;
+}
+
+/* Highlight option khi được chọn - sử dụng JavaScript class thay vì :has() để tương thích tốt hơn */
+.cancel-reason-option.selected {
+    background-color: #f0f8f4;
+    border-color: #28a745;
+}
+
+.other-reason-container {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.other-reason-container textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: 'Roboto', sans-serif;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.other-reason-container textarea:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.1);
+}
+
+.cancel-error-message {
+    margin-top: 10px;
+    padding: 10px;
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.cancel-order-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.cancel-order-modal-footer .btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 120px;
+    height: 42px;
+    text-align: center;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border: none;
+}
+
+.cancel-order-modal-footer .btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.cancel-order-modal-footer .btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.cancel-order-modal-footer .btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.cancel-order-modal-footer .btn-danger:hover {
+    background-color: #c82333;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Responsive cho mobile */
+@media (max-width: 768px) {
+    .cancel-order-modal-content {
+        width: 95%;
+        max-width: none;
+        margin: 20px;
+    }
+
+    .cancel-order-modal-header {
+        padding: 15px;
+    }
+
+    .cancel-order-modal-header h3 {
+        font-size: 18px;
+    }
+
+    .cancel-order-modal-body {
+        padding: 15px;
+    }
+
+    .cancel-order-modal-footer {
+        padding: 15px;
+        flex-direction: column;
+    }
+
+    .cancel-order-modal-footer .btn {
+        width: 100%;
+    }
+}

@@ -1,0 +1,321 @@
+<!-- Chatbot Widget -->
+<div id="chatbot-container">
+    <!-- Chat Button -->
+    <div id="chatbot-button" onclick="toggleChatbot()">
+        <i class="fa fa-comments"></i>
+    </div>
+
+    <!-- Chat Window -->
+    <div id="chatbot-window" class="chatbot-window-hidden">
+        <div class="chatbot-header">
+            <div class="chatbot-header-content">
+                <div class="chatbot-avatar">
+                    <i class="fa fa-robot"></i>
+                </div>
+                <div class="chatbot-header-text">
+                    <h4>K-Shop Assistant</h4>
+                    <span class="chatbot-status"></span>
+                </div>
+            </div>
+            <button class="chatbot-close" onclick="toggleChatbot()">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        
+        <div id="chatbot-messages" class="chatbot-messages">
+            <div id="welcome-message-container" class="chatbot-message bot-message">
+                <div class="message-avatar">
+                    <i class="fa fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <p id="welcome-message-text"></p>
+                </div>
+            </div>
+            <div id="initial-quick-reply-container" class="quick-reply-container">
+            </div>
+        </div>
+
+        <div id="chatbot-typing" class="chatbot-typing" style="display: none;">
+            <div class="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="chatbot-input-container">
+            <input type="text" id="chatbot-input" placeholder="" onkeypress="handleChatbotKeyPress(event)">
+            <button id="chatbot-send" onclick="sendChatbotMessage()">
+                <i class="fa fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let chatbotOpen = false;
+
+    function toggleChatbot() {
+        chatbotOpen = !chatbotOpen;
+        const window = document.getElementById('chatbot-window');
+        const button = document.getElementById('chatbot-button');
+        
+        if (chatbotOpen) {
+            window.classList.remove('chatbot-window-hidden');
+            window.classList.add('chatbot-window-visible');
+            button.classList.add('chatbot-button-active');
+            document.getElementById('chatbot-input').focus();
+        } else {
+            window.classList.remove('chatbot-window-visible');
+            window.classList.add('chatbot-window-hidden');
+            button.classList.remove('chatbot-button-active');
+        }
+    }
+
+    function handleChatbotKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendChatbotMessage();
+        }
+    }
+
+    function sendChatbotMessage() {
+        const input = document.getElementById('chatbot-input');
+        const message = input.value.trim();
+        
+        if (!message) return;
+
+        // Add user message to chat
+        addMessage(message, 'user');
+        input.value = '';
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Send to server
+        $.ajax({
+            url: '@Url.Action("Chat", "Chatbot")',
+            type: 'POST',
+            contentType: 'application/x-www-form-urlencoded; charset=utf-8',
+            data: { message: message },
+            dataType: 'json',
+            beforeSend: function(xhr) {
+                xhr.overrideMimeType('application/json; charset=utf-8');
+            },
+            success: function(response) {
+                hideTypingIndicator();
+                if (response && response.success) {
+                    // Ensure proper UTF-8 handling
+                    var responseText = response.response || '';
+                    addMessage(responseText, 'bot', false);
+                } else {
+                    addMessage('Xin l\u1ED7i, c\u00F3 l\u1ED7i x\u1EA3y ra. Vui l\u00F2ng th\u1EED l\u1EA1i.', 'bot', false);
+                }
+            },
+            error: function(xhr, status, error) {
+                hideTypingIndicator();
+                addMessage('Xin l\u1ED7i, kh\u00F4ng th\u1EC3 k\u1EBFt n\u1ED1i \u0111\u1EBFn server. Vui l\u00F2ng th\u1EED l\u1EA1i sau.', 'bot', false);
+            }
+        });
+    }
+
+    function addMessage(text, type, showQuickReply = false) {
+        const messagesContainer = document.getElementById('chatbot-messages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chatbot-message ${type}-message`;
+        
+        if (type === 'bot') {
+            // Create avatar
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            const avatarIcon = document.createElement('i');
+            avatarIcon.className = 'fa fa-robot';
+            avatarDiv.appendChild(avatarIcon);
+            
+            // Create message content
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            const paragraph = document.createElement('p');
+            
+            // Handle newlines by splitting text and creating <br> elements
+            const lines = text.split('\n');
+            lines.forEach((line, index) => {
+                if (line) {
+                    paragraph.appendChild(document.createTextNode(line));
+                }
+                if (index < lines.length - 1) {
+                    paragraph.appendChild(document.createElement('br'));
+                }
+            });
+            
+            contentDiv.appendChild(paragraph);
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+        } else {
+            // Create message content
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            const paragraph = document.createElement('p');
+            paragraph.textContent = text;
+            contentDiv.appendChild(paragraph);
+            
+            // Create avatar
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            const avatarIcon = document.createElement('i');
+            avatarIcon.className = 'fa fa-user';
+            avatarDiv.appendChild(avatarIcon);
+            
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(avatarDiv);
+        }
+        
+        messagesContainer.appendChild(messageDiv);
+        
+        // Add quick reply buttons if needed
+        if (showQuickReply && type === 'bot') {
+            addQuickReplyButtons();
+        }
+        
+        scrollToBottom();
+    }
+
+    function sendQuickReply(message) {
+        // Add user message
+        addMessage(message, 'user');
+        
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Send to server
+        $.ajax({
+            url: '@Url.Action("Chat", "Chatbot")',
+            type: 'POST',
+            contentType: 'application/x-www-form-urlencoded; charset=utf-8',
+            data: { message: message },
+            dataType: 'json',
+            beforeSend: function(xhr) {
+                xhr.overrideMimeType('application/json; charset=utf-8');
+            },
+            success: function(response) {
+                hideTypingIndicator();
+                if (response && response.success) {
+                    // Ensure proper UTF-8 handling
+                    var responseText = response.response || '';
+                    addMessage(responseText, 'bot', false);
+                } else {
+                    addMessage('Xin l\u1ED7i, c\u00F3 l\u1ED7i x\u1EA3y ra. Vui l\u00F2ng th\u1EED l\u1EA1i.', 'bot', false);
+                }
+            },
+            error: function(xhr, status, error) {
+                hideTypingIndicator();
+                addMessage('Xin l\u1ED7i, kh\u00F4ng th\u1EC3 k\u1EBFt n\u1ED1i \u0111\u1EBFn server. Vui l\u00F2ng th\u1EED l\u1EA1i sau.', 'bot', false);
+            }
+        });
+    }
+
+    function addQuickReplyButtons() {
+        const messagesContainer = document.getElementById('chatbot-messages');
+        // Remove existing quick reply buttons
+        const existingQuickReply = messagesContainer.querySelector('.quick-reply-container');
+        if (existingQuickReply) {
+            existingQuickReply.remove();
+        }
+        
+        const quickReplyDiv = document.createElement('div');
+        quickReplyDiv.className = 'quick-reply-container';
+        
+        // Create buttons using createElement to avoid encoding issues
+        const button1 = document.createElement('button');
+        button1.className = 'quick-reply-button';
+        button1.textContent = '\u0110\u1ECBa ch\u1EC9';
+        button1.onclick = function() { sendQuickReply('\u0110\u1ECBa ch\u1EC9'); };
+        quickReplyDiv.appendChild(button1);
+        
+        const button2 = document.createElement('button');
+        button2.className = 'quick-reply-button';
+        button2.textContent = 'C\u00E1ch tra c\u1EE9u m\u00E3 v\u1EADn \u0111\u01A1n';
+        button2.onclick = function() { sendQuickReply('C\u00E1ch tra c\u1EE9u m\u00E3 v\u1EADn \u0111\u01A1n'); };
+        quickReplyDiv.appendChild(button2);
+        
+        const button3 = document.createElement('button');
+        button3.className = 'quick-reply-button';
+        button3.textContent = 'T\u00F4i c\u00F3 th\u1EC3 t\u00ECm m\u00E3 gi\u1EA3m gi\u00E1 \u1EDF \u0111\u00E2u';
+        button3.onclick = function() { sendQuickReply('T\u00F4i c\u00F3 th\u1EC3 t\u00ECm m\u00E3 gi\u1EA3m gi\u00E1 \u1EDF \u0111\u00E2u'); };
+        quickReplyDiv.appendChild(button3);
+        
+        messagesContainer.appendChild(quickReplyDiv);
+        scrollToBottom();
+    }
+
+    function showTypingIndicator() {
+        document.getElementById('chatbot-typing').style.display = 'block';
+        scrollToBottom();
+    }
+
+    function hideTypingIndicator() {
+        document.getElementById('chatbot-typing').style.display = 'none';
+    }
+
+    function scrollToBottom() {
+        const messagesContainer = document.getElementById('chatbot-messages');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // Initialize all Vietnamese text dynamically to avoid encoding issues
+    // Using Unicode escape sequences to ensure proper display regardless of file encoding
+    function initializeChatbotText() {
+        // Set status text: "Đang hoạt động"
+        const statusSpan = document.querySelector('.chatbot-status');
+        if (statusSpan) {
+            statusSpan.textContent = '\u0110ang ho\u1EA1t \u0111\u1ED9ng';
+        }
+
+        // Set welcome message: "Xin chào mừng anh/chị đến với cửa hàng thời trang trực tuyến K-Shop"
+        const welcomeText = document.getElementById('welcome-message-text');
+        if (welcomeText) {
+            welcomeText.textContent = 'Xin ch\u00E0o m\u1EEBng anh/ch\u1ECB \u0111\u1EBFn v\u1EDBi c\u1EEDa h\u00E0ng th\u1EDDi trang tr\u1EF1c tuy\u1EBFn K-Shop';
+        }
+
+        // Set input placeholder: "Nhập câu hỏi của bạn..."
+        const inputField = document.getElementById('chatbot-input');
+        if (inputField) {
+            inputField.placeholder = 'Nh\u1EADp c\u00E2u h\u1ECFi c\u1EE7a b\u1EA1n...';
+        }
+
+        // Create initial quick reply buttons
+        const quickReplyContainer = document.getElementById('initial-quick-reply-container');
+        if (quickReplyContainer) {
+            // Clear any existing content
+            quickReplyContainer.innerHTML = '';
+
+            // Create button 1: "Địa chỉ"
+            const button1 = document.createElement('button');
+            button1.className = 'quick-reply-button';
+            button1.textContent = '\u0110\u1ECBa ch\u1EC9';
+            button1.onclick = function() { sendQuickReply('\u0110\u1ECBa ch\u1EC9'); };
+            quickReplyContainer.appendChild(button1);
+
+            // Create button 2: "Cách tra cứu mã vận đơn"
+            const button2 = document.createElement('button');
+            button2.className = 'quick-reply-button';
+            button2.textContent = 'C\u00E1ch tra c\u1EE9u m\u00E3 v\u1EADn \u0111\u01A1n';
+            button2.onclick = function() { sendQuickReply('C\u00E1ch tra c\u1EE9u m\u00E3 v\u1EADn \u0111\u01A1n'); };
+            quickReplyContainer.appendChild(button2);
+
+            // Create button 3: "Tôi có thể tìm mã giảm giá ở đâu"
+            const button3 = document.createElement('button');
+            button3.className = 'quick-reply-button';
+            button3.textContent = 'T\u00F4i c\u00F3 th\u1EC3 t\u00ECm m\u00E3 gi\u1EA3m gi\u00E1 \u1EDF \u0111\u00E2u';
+            button3.onclick = function() { sendQuickReply('T\u00F4i c\u00F3 th\u1EC3 t\u00ECm m\u00E3 gi\u1EA3m gi\u00E1 \u1EDF \u0111\u00E2u'); };
+            quickReplyContainer.appendChild(button3);
+        }
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeChatbotText);
+    } else {
+        // DOM is already ready
+        initializeChatbotText();
+    }
+</script>

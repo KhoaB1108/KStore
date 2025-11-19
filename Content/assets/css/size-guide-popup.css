@@ -1,0 +1,437 @@
+/* Size Guide Popup Styles */
+
+/* Font improvements for Vietnamese text */
+.size-guide-modal {
+    font-family: "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Overlay */
+.size-guide-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 9998;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.size-guide-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* Modal Container */
+.size-guide-modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    max-width: 90%;
+    width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.size-guide-modal.active {
+    display: block;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* Modal Header */
+.size-guide-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f8f9fa;
+    border-radius: 8px 8px 0 0;
+}
+
+.size-guide-header h3 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+}
+
+.size-guide-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.size-guide-close:hover {
+    color: #333;
+}
+
+/* Modal Body */
+.size-guide-body {
+    padding: 25px;
+}
+
+/* Tabs Navigation */
+.size-guide-tabs {
+    display: flex;
+    border-bottom: 2px solid #e0e0e0;
+    margin-bottom: 20px;
+}
+
+.size-guide-tab {
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #666;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s ease;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+}
+
+.size-guide-tab:hover {
+    color: #333;
+}
+
+.size-guide-tab.active {
+    color: #7fad39;
+    border-bottom-color: #7fad39;
+}
+
+/* Tab Content */
+.size-guide-tab-content {
+    display: none;
+}
+
+.size-guide-tab-content.active {
+    display: block;
+}
+
+/* Size Table */
+.size-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.size-table th,
+.size-table td {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #e0e0e0;
+    line-height: 1.6;
+}
+
+.size-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: -0.01em;
+    font-size: 14px;
+}
+
+.size-table td {
+    color: #666;
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+.size-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.size-table .recommended {
+    background-color: #e8f5e9;
+    font-weight: 600;
+    color: #7fad39;
+}
+
+/* Measurement Guide */
+.measurement-guide {
+    margin-bottom: 20px;
+}
+
+.measurement-guide h4 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 16px;
+}
+
+.measurement-item {
+    margin-bottom: 15px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+}
+
+.measurement-item h5 {
+    margin: 0 0 8px 0;
+    color: #7fad39;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+}
+
+.measurement-item p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.7;
+    letter-spacing: 0;
+}
+
+/* Size Recommendation Form */
+.size-recommendation-form {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 5px;
+}
+
+.size-recommendation-form h4 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+    font-family: "Inter", "Roboto", sans-serif;
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #7fad39;
+}
+
+.recommend-btn {
+    background-color: #7fad39;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+    font-family: "Inter", "Roboto", sans-serif;
+}
+
+.recommend-btn:hover {
+    background-color: #6b8f2f;
+}
+
+.recommendation-result {
+    margin-top: 15px;
+    padding: 15px;
+    background-color: #e8f5e9;
+    border-radius: 4px;
+    display: none;
+}
+
+.recommendation-result.active {
+    display: block;
+}
+
+.recommendation-result h5 {
+    margin: 0 0 5px 0;
+    color: #7fad39;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+}
+
+.recommendation-result p {
+    margin: 0;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.7;
+    letter-spacing: 0;
+}
+
+/* Modal Footer */
+.size-guide-footer {
+    padding: 15px 25px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: flex-end;
+    background-color: #f8f9fa;
+    border-radius: 0 0 8px 8px;
+}
+
+.size-guide-understand-btn {
+    background-color: #7fad39;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+    font-family: "Inter", "Roboto", sans-serif;
+}
+
+.size-guide-understand-btn:hover {
+    background-color: #6b8f2f;
+}
+
+/* Help Button */
+.size-guide-help-btn {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    padding: 4px 8px;
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #666;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    font-family: "Inter", "Roboto", sans-serif;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+}
+
+.size-guide-help-btn:hover {
+    background-color: #7fad39;
+    color: white;
+    border-color: #7fad39;
+}
+
+.size-guide-help-btn .fa-question-circle {
+    margin-right: 4px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .size-guide-modal {
+        width: 95%;
+        max-height: 95vh;
+    }
+
+    .size-guide-header {
+        padding: 15px 20px;
+    }
+
+    .size-guide-header h3 {
+        font-size: 18px;
+    }
+
+    .size-guide-body {
+        padding: 20px;
+    }
+
+    .size-guide-tabs {
+        flex-wrap: wrap;
+    }
+
+    .size-guide-tab {
+        font-size: 13px;
+        padding: 10px 15px;
+    }
+
+    .size-table {
+        font-size: 12px;
+    }
+
+    .size-table th,
+    .size-table td {
+        padding: 8px;
+    }
+
+    .size-guide-footer {
+        padding: 15px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .size-guide-modal {
+        width: 98%;
+    }
+
+    .size-table {
+        font-size: 11px;
+    }
+
+    .size-table th,
+    .size-table td {
+        padding: 6px 4px;
+    }
+
+    .size-guide-tabs {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .size-guide-tab {
+        font-size: 12px;
+        padding: 8px 12px;
+        border-bottom: none;
+    }
+
+    .size-guide-tab.active {
+        border-bottom: 2px solid #7fad39;
+        border-radius: 4px 4px 0 0;
+    }
+}
+

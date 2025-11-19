@@ -1,0 +1,109 @@
+﻿@{ var usercus = Session["Customer"] as KStore.Models.Customer;}
+@if (usercus == null)
+{
+    <header class="header" style="font-family: Helvetica; ">
+        <div class="header__top">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="header__top__left">
+                            <ul>
+                                <li><i class="fa fa-envelope"></i> 2124802010533@student.tdmu.edu.vn</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="header__top__right">
+                            <div class="header__top__right__auth">
+                                <a href="@Url.Action("Login","Account")"><i class="fa fa-user"></i>Đăng nhập</a>
+                            </div>
+                            <div class="header__top__right__auth">
+                                <a href="@Url.Action("Register","Account")"><i class="fa fa-address-card"></i>Đăng ký</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3">
+                    <div class="header__logo">
+                        <a href="./index.html"><img src="img/logo.png" alt=""></a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <nav class="header__menu" style="display: flex; align-items: center; height: 100%;">
+                        <ul style="display: flex; flex-wrap: nowrap; align-items: center; margin: 0; padding: 0; list-style: none; width: 100%; justify-content: flex-start;">
+                            <li class="active" style="margin-right: 30px; white-space: nowrap;"><a href="@Url.Action("Index","Home")" style="display: flex; align-items: center;">Trang chủ</a></li>
+                            <li style="margin-right: 30px; white-space: nowrap;"><a href="@Url.Action("RecentlyViewed","Home")" style="display: flex; align-items: center;">Đã xem gần đây</a></li>
+                            <li style="margin-right: 30px; white-space: nowrap;"><a href="@Url.Action("ErrorThongTinHang","GioHang")" style="display: flex; align-items: center;">Tình trạng giao hàng</a></li>
+                            <li style="margin-right: 0; white-space: nowrap;"><a href="@Url.Action("Contact","Home")" style="display: flex; align-items: center;">Contact</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="col-lg-3">
+                    @Html.Action("GioHangPartial", "GioHang")
+                </div>
+            </div>
+            <div class="humberger__open">
+                <i class="fa fa-bars"></i>
+            </div>
+        </div>
+    </header>
+}
+else
+{
+    <header class="header">
+        <div class="header__top">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="header__top__left">
+                            <ul>
+                                <li><i class="fa fa-envelope"></i> 2124802010533@student.tdmu.edu.vn</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="header__top__right">
+                            <i class="fa fa-user"></i>Chào bạn <b>@usercus.nameCustomer </b>|
+                            <div class="header__top__right__auth">
+                                <a href="@Url.Action("TitleUser","Account", new {id = usercus.idCustomer})"><i class="fa fa-address-card"></i>Thông tin tài khoản | </a>
+                            </div>
+                            <div class="header__top__right__auth">
+
+                                <a href="@Url.Action("Logout","Account")"><i class="fa fa-sign-out"></i>Đăng xuất</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3">
+                    <div class="header__logo">
+                        <a href="./index.html"><img src="img/logo.png" alt=""></a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <nav class="header__menu" style="display: flex; align-items: center; height: 100%;">
+                        <ul style="display: flex; flex-wrap: nowrap; align-items: center; margin: 0; padding: 0; list-style: none; width: 100%; justify-content: flex-start;">
+                            <li class="active" style="margin-right: 30px; white-space: nowrap;"><a href="@Url.Action("Index","Home")" style="display: flex; align-items: center;">Trang chủ</a></li>
+                            <li style="margin-right: 30px; white-space: nowrap;"><a href="@Url.Action("RecentlyViewed","Home")" style="display: flex; align-items: center;">Đã xem gần đây</a></li>
+                            <li style="margin-right: 30px; white-space: nowrap;"><a href="@Url.Action("TinhTrangGiaoHang","GioHang", new {id = usercus.idCustomer})" style="display: flex; align-items: center;">Tình trạng giao hàng</a></li>
+                            <li style="margin-right: 0; white-space: nowrap;"><a href="@Url.Action("Contact","Home")" style="display: flex; align-items: center;">Contact</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="col-lg-3">
+                    @Html.Action("GioHangPartial", "GioHang")
+                </div>
+            </div>
+            <div class="humberger__open">
+                <i class="fa fa-bars"></i>
+            </div>
+        </div>
+    </header>
+}

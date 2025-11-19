@@ -1,0 +1,578 @@
+﻿@using KStore.Models;
+@using PagedList.Mvc;
+@model PagedList.PagedList<Order>
+@{
+    ViewBag.Title = "TinhTrangGiaoHang";
+
+}
+
+@Styles.Render("~/Style/TinhTrangGiaoHang/css")
+
+@foreach (var item in Model)
+{
+    <div class="container1" data-order-id="@item.idOrder">
+        <b style="font-family:'Times New Roman'; font-size:25px">Ngày đặt hàng :  @string.Format("{0:dd-MM-yyyy HH:mm:ss}", item.orderDate) </b>
+        <h1 style="font-family:'Times New Roman'; font-size: 50px">Tình trạng giao hàng</h1>
+        <b style="font-family:'Times New Roman'; font-size:25px">Số hóa đơn : #@item.codeOrder</b>
+        <div style="margin-top: 15px; margin-bottom: 15px; padding: 15px; background-color: #f8f9fa; border-radius: 5px; border-left: 4px solid #007bff;">
+            <b style="font-family:'Times New Roman'; font-size:20px; color: #333;">Phương thức thanh toán: </b>
+            @if (item.checkPay == "COD")
+            {
+                <span style="font-family:'Times New Roman'; font-size:20px; color: #dc3545; font-weight: bold;">Mua hàng bằng phương thức COD</span>
+            }
+            else if (item.checkPay == "Chuyển khoản")
+            {
+                <span style="font-family:'Times New Roman'; font-size:20px; color: #28a745; font-weight: bold;">Đã thanh toán</span>
+                <span style="font-family:'Times New Roman'; font-size:18px; color: #666; margin-left: 10px;">(@item.checkPay)</span>
+            }
+            else
+            {
+                <span style="font-family:'Times New Roman'; font-size:20px; color: #28a745; font-weight: bold;">Đã thanh toán</span>
+                <span style="font-family:'Times New Roman'; font-size:18px; color: #666; margin-left: 10px;">(@item.checkPay)</span>
+            }
+        </div>
+        @if (item.deliveryStatus == "Chờ xác nhận")
+        {
+            <div class="progress-steps">
+                <div class="step in-progress">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📋</div>
+                    </div>
+                    <div class="step-label">Chờ xác nhận</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📦</div>
+                    </div>
+                    <div class="step-label">Chuẩn bị hàng</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">🚚</div>
+                    </div>
+                    <div class="step-label">Đang giao</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">✅</div>
+                    </div>
+                    <div class="step-label">Hoàn tất</div>
+                </div>
+            </div>
+            <a href="javascript:void(0);" class="order-details-link" data-id="@item.idOrder">
+                <div style="text-align: right; margin-top: 15px">
+                    <button class="btn btn-primary">XEM CHI TIẾT</button>
+                </div>
+            </a>
+            <button class="btn btn-danger cancel-order-btn" data-order-id="@item.idOrder">HỦY ĐƠN</button>
+        }
+        else if (item.deliveryStatus == "Đang chuẩn bị giao hàng")
+        {
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📋</div>
+                    </div>
+                    <div class="step-label">Chờ xác nhận</div>
+                </div>
+                <div class="step in-progress">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📦</div>
+                    </div>
+                    <div class="step-label">Chuẩn bị hàng</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">🚚</div>
+                    </div>
+                    <div class="step-label">Đang giao</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">✅</div>
+                    </div>
+                    <div class="step-label">Hoàn tất</div>
+                </div>
+            </div>
+            <a href="javascript:void(0);" class="order-details-link" data-id="@item.idOrder">
+                <div style="text-align: right; margin-top: 15px">
+                    <button class="btn btn-primary">XEM CHI TIẾT</button>
+                </div>
+            </a>
+        }
+        else if (item.deliveryStatus == "Đang giao hàng")
+        {
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📋</div>
+                    </div>
+                    <div class="step-label">Chờ xác nhận</div>
+                </div>
+                <div class="step completed">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📦</div>
+                    </div>
+                    <div class="step-label">Đang chuẩn bị giao hàng</div>
+                </div>
+                <div class="step in-progress">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">🚚</div>
+                    </div>
+                    <div class="step-label">Đang giao hàng</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">✅</div>
+                    </div>
+                    <div class="step-label">Giao hàng thành công</div>
+                </div>
+            </div>
+            <a href="javascript:void(0);" class="order-details-link" data-id="@item.idOrder">
+                <div style="text-align: right; margin-top: 15px">
+                    <button class="btn btn-primary">XEM CHI TIẾT</button>
+                </div>
+            </a>
+        }
+        else if (item.deliveryStatus == "Giao hàng thành công")
+        {
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📋</div>
+                    </div>
+                    <div class="step-label">Chờ xác nhận</div>
+                </div>
+                <div class="step completed">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📦</div>
+                    </div>
+                    <div class="step-label">Chuẩn bị hàng</div>
+                </div>
+                <div class="step completed">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">🚚</div>
+                    </div>
+                    <div class="step-label">Đang giao</div>
+                </div>
+                <div class="step completed">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">✅</div>
+                    </div>
+                    <div class="step-label">Hoàn tất</div>
+                </div>
+            </div>
+            <div>
+                <b>Ngày giao hàng : @string.Format("{0:dd-MM-yyyy HH:mm:ss}", item.deliveryDate)</b>
+            </div>
+            <a href="javascript:void(0);" class="order-details-link" data-id="@item.idOrder">
+                <div style="text-align: right; margin-top: 15px">
+                    <button class="btn btn-primary">XEM CHI TIẾT</button>
+                </div>
+            </a>
+        }
+        else if (item.deliveryStatus.StartsWith("Đơn hàng đã hủy"))
+        {
+            <div class="progress-steps">
+                <div class="step in-progress" style="color: #dc3545;">
+                    <div class="step-icon-wrapper" style="background: #dc3545; border-color: #dc3545;">
+                        <div class="step-icon">❌</div>
+                    </div>
+                    <div class="step-label" style="color: #dc3545;">Đơn đã bị hủy</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">📦</div>
+                    </div>
+                    <div class="step-label">Chuẩn bị hàng</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">🚚</div>
+                    </div>
+                    <div class="step-label">Đang giao</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon-wrapper">
+                        <div class="step-icon">✅</div>
+                    </div>
+                    <div class="step-label">Hoàn tất</div>
+                </div>
+
+            </div>
+            <a href="javascript:void(0);" class="order-details-link" data-id="@item.idOrder">
+                <div style="text-align: right; margin-top: 15px">
+                    <button class="btn btn-primary">XEM CHI TIẾT</button>
+                </div>
+            </a>
+
+        }
+
+
+        <div class="product-details-container"></div>
+
+    </div>
+
+}
+
+<!-- Modal Hủy Đơn Hàng -->
+<div id="cancelOrderModal" class="cancel-order-modal">
+    <div class="cancel-order-modal-overlay"></div>
+    <div class="cancel-order-modal-content">
+        <div class="cancel-order-modal-header">
+            <h3>Hủy Đơn Hàng</h3>
+            <button type="button" class="cancel-order-modal-close">&times;</button>
+        </div>
+        <div class="cancel-order-modal-body">
+            <p>Vui lòng chọn lý do hủy đơn hàng:</p>
+            <form id="cancelOrderForm">
+                <div class="cancel-reason-option">
+                    <input type="radio" id="reason1" name="cancelReason" value="Thay đổi địa chỉ giao hàng">
+                    <label for="reason1">Thay đổi địa chỉ giao hàng</label>
+                </div>
+                <div class="cancel-reason-option">
+                    <input type="radio" id="reason2" name="cancelReason" value="Muốn đổi mẫu sản phẩm khác">
+                    <label for="reason2">Muốn đổi mẫu sản phẩm khác</label>
+                </div>
+                <div class="cancel-reason-option">
+                    <input type="radio" id="reason3" name="cancelReason" value="Muốn đổi size áo">
+                    <label for="reason3">Muốn đổi size áo</label>
+                </div>
+                <div class="cancel-reason-option">
+                    <input type="radio" id="reason4" name="cancelReason" value="other">
+                    <label for="reason4">Lý do khác</label>
+                </div>
+                <div id="otherReasonContainer" class="other-reason-container" style="display: none;">
+                    <textarea id="otherReason" name="otherReason" placeholder="Vui lòng nhập lý do hủy đơn..." rows="3"></textarea>
+                </div>
+                <div id="cancelError" class="cancel-error-message" style="display: none;"></div>
+            </form>
+        </div>
+        <div class="cancel-order-modal-footer">
+            <button type="button" class="btn btn-secondary cancel-order-modal-close">Đóng</button>
+            <button type="button" class="btn btn-danger" id="confirmCancelBtn">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
+<div class="product__pagination" style="text-align:center">
+    @for (int i = 1; i <= Model.PageCount; i++)
+    {
+        <a href="@Url.Action("TinhTrangGiaoHang", new {  id = ViewBag.Orderid,page = i })" class="@(i == Model.PageNumber ? "active" : "")">@i</a>
+    }
+
+    @if (Model.HasNextPage)
+    {
+        <a href="@Url.Action("TinhTrangGiaoHang", new {  id = ViewBag.Orderid,page = Model.PageNumber + 1 })">
+            <i class="fa fa-long-arrow-right"></i>
+        </a>
+    }
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $(".order-details-link").click(function () {
+            var orderId = $(this).data("id");
+            var detailsContainer = $(this).siblings(".product-details-container");
+
+            if (detailsContainer.is(":visible")) {
+                detailsContainer.hide();
+            } else {
+                $.ajax({
+                    url: "@Url.Action("ThongTinDonHang", "GioHang")",
+                    data: { id: orderId },
+                    type: "GET",
+                    success: function (data) {
+                        detailsContainer.html(data);
+                        detailsContainer.show();
+                    },
+                    error: function () {
+                        alert("Đã xảy ra lỗi trong quá trình tải chi tiết sản phẩm.");
+                    }
+                });
+            }
+        });
+    });
+    @if (TempData["SweetAlertMessage"] != null)
+{
+    <text>
+    Swal.fire({
+        title: '@TempData["SweetAlertMessage"]',
+        icon: '@TempData["SweetAlertType"]',
+        showConfirmButton: false,
+        timer: 2000
+    });
+    </text>
+}
+
+    // Modal Hủy Đơn Hàng
+    var currentOrderId = null;
+
+    // Mở modal khi click nút HỦY ĐƠN
+    $(document).on('click', '.cancel-order-btn', function() {
+        currentOrderId = $(this).data('order-id');
+        $('#cancelOrderModal').addClass('show');
+        // Reset form
+        $('#cancelOrderForm')[0].reset();
+        $('#otherReasonContainer').hide();
+        $('#cancelError').hide().text('');
+    });
+
+    // Đóng modal
+    $(document).on('click', '.cancel-order-modal-close, .cancel-order-modal-overlay', function(e) {
+        if (e.target === this) {
+            $('#cancelOrderModal').removeClass('show');
+            currentOrderId = null;
+        }
+    });
+
+    // Hiện/ẩn textarea khi chọn "Lý do khác"
+    $(document).on('change', 'input[name="cancelReason"]', function() {
+        // Remove selected class từ tất cả options
+        $('.cancel-reason-option').removeClass('selected');
+        // Add selected class cho option được chọn
+        $(this).closest('.cancel-reason-option').addClass('selected');
+        
+        if ($(this).val() === 'other') {
+            $('#otherReasonContainer').slideDown(200);
+        } else {
+            $('#otherReasonContainer').slideUp(200);
+            $('#otherReason').val('');
+        }
+        $('#cancelError').hide().text('');
+    });
+
+    // Helper function để parse JSON từ responseText
+    // Có thể extract JSON từ text có chứa HTML hoặc text khác
+    function parseJsonResponse(responseText) {
+        if (!responseText) {
+            return null;
+        }
+        
+        // Thử parse trực tiếp
+        try {
+            return JSON.parse(responseText);
+        } catch (e) {
+            // Nếu thất bại, tìm JSON trong responseText
+            // Tìm pattern { ... } hoặc [ ... ]
+            var jsonMatch = responseText.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+            if (jsonMatch) {
+                try {
+                    return JSON.parse(jsonMatch[0]);
+                } catch (e2) {
+                    console.log('Failed to parse extracted JSON:', e2);
+                }
+            }
+            return null;
+        }
+    }
+
+    // Function để cập nhật UI khi đơn hàng bị hủy
+    function updateOrderUI(orderId, cancelReason) {
+        // Tìm container của order
+        var orderContainer = $('.container1[data-order-id="' + orderId + '"]');
+        if (orderContainer.length === 0) {
+            console.log('Order container not found for order ID:', orderId);
+            return;
+        }
+
+        // Ẩn nút HỦY ĐƠN
+        orderContainer.find('.cancel-order-btn').hide();
+
+        // Thay thế timeline với trạng thái hủy đơn
+        var progressSteps = orderContainer.find('.progress-steps');
+        if (progressSteps.length > 0) {
+            var cancelledTimelineHTML = '<div class="progress-steps">' +
+                '<div class="step in-progress" style="color: #dc3545;">' +
+                '<div class="step-icon-wrapper" style="background: #dc3545; border-color: #dc3545;">' +
+                '<div class="step-icon">❌</div>' +
+                '</div>' +
+                '<div class="step-label" style="color: #dc3545;">Đơn đã bị hủy</div>' +
+                '</div>' +
+                '<div class="step">' +
+                '<div class="step-icon-wrapper">' +
+                '<div class="step-icon">📦</div>' +
+                '</div>' +
+                '<div class="step-label">Chuẩn bị hàng</div>' +
+                '</div>' +
+                '<div class="step">' +
+                '<div class="step-icon-wrapper">' +
+                '<div class="step-icon">🚚</div>' +
+                '</div>' +
+                '<div class="step-label">Đang giao</div>' +
+                '</div>' +
+                '<div class="step">' +
+                '<div class="step-icon-wrapper">' +
+                '<div class="step-icon">✅</div>' +
+                '</div>' +
+                '<div class="step-label">Hoàn tất</div>' +
+                '</div>' +
+                '</div>';
+            
+            progressSteps.replaceWith(cancelledTimelineHTML);
+        }
+
+        console.log('UI updated for order ID:', orderId);
+    }
+
+    // Xác nhận hủy đơn
+    $('#confirmCancelBtn').click(function() {
+        var selectedReason = $('input[name="cancelReason"]:checked').val();
+        var otherReason = $('#otherReason').val().trim();
+        var finalReason = '';
+
+        // Validation
+        if (!selectedReason) {
+            $('#cancelError').text('Vui lòng chọn lý do hủy đơn.').show();
+            return;
+        }
+
+        if (selectedReason === 'other') {
+            if (!otherReason) {
+                $('#cancelError').text('Vui lòng nhập lý do hủy đơn.').show();
+                return;
+            }
+            finalReason = otherReason;
+        } else {
+            finalReason = selectedReason;
+        }
+
+        // Disable button để tránh double submit
+        $(this).prop('disabled', true).text('Đang xử lý...');
+
+        // Lưu finalReason vào biến để dùng trong callbacks
+        var savedCancelReason = finalReason;
+
+        // AJAX call - BỎ dataType để tự kiểm soát parsing
+        $.ajax({
+            url: '@Url.Action("HuyDonHang", "GioHang")',
+            type: 'POST',
+            contentType: 'application/x-www-form-urlencoded; charset=utf-8',
+            data: {
+                id: currentOrderId,
+                cancelReason: finalReason
+            },
+            beforeSend: function(xhr) {
+                xhr.overrideMimeType('application/json; charset=utf-8');
+            },
+            success: function(data, textStatus, xhr) {
+                console.log('AJAX Success - Response Text:', xhr.responseText);
+                
+                // Đóng modal trước
+                $('#cancelOrderModal').removeClass('show');
+                
+                // Re-enable button
+                $('#confirmCancelBtn').prop('disabled', false).text('Xác nhận');
+                
+                // Parse responseText thủ công
+                var response = parseJsonResponse(xhr.responseText);
+                
+                if (response && response.success === true) {
+                    // Cập nhật UI ngay lập tức thay vì reload
+                    updateOrderUI(currentOrderId, savedCancelReason);
+                    
+                    Swal.fire({
+                        title: response.message || 'Đơn hàng của bạn đã được hủy',
+                        icon: 'success',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                } else {
+                    // Handle case where response exists but success is false
+                    var errorMsg = (response && response.message) ? response.message : 'Đã xảy ra lỗi khi hủy đơn hàng.';
+                    Swal.fire({
+                        title: 'Lỗi',
+                        text: errorMsg,
+                        icon: 'error',
+                        confirmButtonText: 'Đóng'
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.log('AJAX Error Details:');
+                console.log('  - Status Code:', xhr.status);
+                console.log('  - Status Text:', xhr.statusText);
+                console.log('  - Error:', error);
+                console.log('  - Status:', status);
+                console.log('  - Response Text:', xhr.responseText);
+                console.log('  - Ready State:', xhr.readyState);
+                
+                // Đóng modal
+                $('#cancelOrderModal').removeClass('show');
+                
+                // Re-enable button
+                $('#confirmCancelBtn').prop('disabled', false).text('Xác nhận');
+                
+                // CRITICAL FIX: ƯU TIÊN parse JSON từ responseText
+                // Even if jQuery calls error callback, if server returned success JSON, treat it as success
+                var response = parseJsonResponse(xhr.responseText);
+                
+                if (response) {
+                    // If response has success=true, treat it as success even though error callback was called
+                    if (response.success === true) {
+                        console.log('Response indicates success, treating as success despite error callback');
+                        
+                        // Cập nhật UI ngay lập tức thay vì reload
+                        updateOrderUI(currentOrderId, savedCancelReason);
+                        
+                        Swal.fire({
+                            title: response.message || 'Đơn hàng của bạn đã được hủy',
+                            icon: 'success',
+                            showConfirmButton: false,
+                            timer: 2000
+                        });
+                        return; // Exit early, don't show error
+                    }
+                    
+                    // If response has message but success=false, use that message
+                    if (response.message) {
+                        Swal.fire({
+                            title: 'Lỗi',
+                            text: response.message,
+                            icon: 'error',
+                            confirmButtonText: 'Đóng'
+                        });
+                        return;
+                    }
+                }
+                
+                // If no valid JSON response, check if it's HTML error page
+                var isHtmlErrorPage = false;
+                if (xhr.responseText) {
+                    // Check if response contains HTML tags (indicates error page)
+                    var htmlPattern = /<html|<!DOCTYPE|<body|<div[^>]*class[^>]*error/i;
+                    isHtmlErrorPage = htmlPattern.test(xhr.responseText);
+                    
+                    if (isHtmlErrorPage) {
+                        console.log('Response appears to be HTML error page');
+                    }
+                }
+                
+                // Determine error message based on status code and HTML error page
+                var errorMessage = 'Đã xảy ra lỗi trong quá trình xử lý. Vui lòng thử lại.';
+                
+                if (xhr.status === 404) {
+                    errorMessage = 'Không tìm thấy trang xử lý. Vui lòng thử lại.';
+                } else if (xhr.status === 500) {
+                    errorMessage = 'Lỗi máy chủ. Vui lòng thử lại sau.';
+                } else if (xhr.status === 0) {
+                    errorMessage = 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.';
+                } else if (xhr.status === 400) {
+                    errorMessage = 'Yêu cầu không hợp lệ. Vui lòng thử lại.';
+                } else if (isHtmlErrorPage) {
+                    errorMessage = 'Máy chủ trả về lỗi không mong muốn. Vui lòng thử lại sau.';
+                }
+                
+                Swal.fire({
+                    title: 'Lỗi',
+                    text: errorMessage,
+                    icon: 'error',
+                    confirmButtonText: 'Đóng'
+                });
+            }
+        });
+    });
+</script>
+
+
